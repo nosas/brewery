@@ -1,0 +1,31 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/forms";
+
+/* Custom base styles for mobile-first design */
+@layer base {
+	html {
+		/* Prevent text size adjustment on mobile */
+		-webkit-text-size-adjust: 100%;
+	}
+
+	body {
+		@apply text-gray-900 bg-gray-50;
+		/* Minimum font size for readability on mobile */
+		font-size: 16px;
+	}
+
+	/* Ensure form inputs are at least 16px to prevent iOS zoom */
+	input,
+	textarea,
+	select {
+		font-size: 16px;
+	}
+}
+
+/* Custom utility classes */
+@layer utilities {
+	/* Touch-friendly button sizing (min 44x44px per Apple guidelines) */
+	.btn-touch {
+		@apply min-h-[44px] min-w-[44px] px-4 py-2;
+	}
+}
