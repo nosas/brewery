@@ -44,7 +44,15 @@
 					>
 						Beans
 					</a>
-					<!-- Templates and New Brew links will be added in Phase 1.2 and 1.3 -->
+					<a
+						href="/templates"
+						class="text-sm font-medium transition-colors {isActive('/templates')
+							? 'text-blue-600'
+							: 'text-gray-600 hover:text-gray-900'}"
+					>
+						Templates
+					</a>
+					<!-- New Brew link will be added in Phase 1.3 -->
 				</div>
 			</nav>
 		</div>

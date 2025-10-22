@@ -19,13 +19,14 @@
 				<p class="text-sm text-gray-600">Track your coffee bean inventory and preferences</p>
 			</a>
 
-			<div
-				class="bg-gray-50 p-6 rounded-lg border border-gray-200 opacity-60 cursor-not-allowed"
+			<a
+				href="/templates"
+				class="bg-white p-6 rounded-lg shadow border border-gray-200 hover:shadow-md transition-shadow"
 			>
 				<div class="text-3xl mb-3">📋</div>
-				<h2 class="text-lg font-semibold text-gray-500 mb-2">Templates (Coming Soon)</h2>
-				<p class="text-sm text-gray-500">Save and reuse successful brew recipes</p>
-			</div>
+				<h2 class="text-lg font-semibold text-gray-900 mb-2">Brew Templates</h2>
+				<p class="text-sm text-gray-600">Save and reuse successful brew recipes</p>
+			</a>
 
 			<div
 				class="bg-gray-50 p-6 rounded-lg border border-gray-200 opacity-60 cursor-not-allowed"
@@ -46,7 +47,7 @@
 
 		<div class="mt-12">
 			<p class="text-sm text-gray-500">
-				Phase 1.1 Complete: Bean Management ✅
+				Phase 1.1 ✅ Bean Management | Phase 1.2 ✅ Template Management
 			</p>
 		</div>
 	</div>
