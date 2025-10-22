@@ -27,10 +27,10 @@
 		<div class="container mx-auto px-4">
 			<nav class="flex items-center justify-between h-16">
 				<a href="/" class="text-xl font-bold text-gray-900"> Brewery </a>
-				<div class="flex gap-6">
+				<div class="flex items-center gap-4">
 					<a
 						href="/"
-						class="text-sm font-medium transition-colors {isActive('/')
+						class="text-sm font-medium transition-colors {isActive('/') && !isActive('/brews')
 							? 'text-blue-600'
 							: 'text-gray-600 hover:text-gray-900'}"
 					>
@@ -52,7 +52,12 @@
 					>
 						Templates
 					</a>
-					<!-- New Brew link will be added in Phase 1.3 -->
+					<a
+						href="/brews/new"
+						class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+					>
+						New Brew
+					</a>
 				</div>
 			</nav>
 		</div>
