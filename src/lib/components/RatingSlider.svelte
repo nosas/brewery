@@ -13,11 +13,11 @@
 </script>
 
 <div class="space-y-2">
-	<label class="block text-sm font-medium text-gray-700">
+	<span class="block text-sm font-medium text-gray-700">
 		{label}
-	</label>
+	</span>
 
-	<div class="flex gap-2">
+	<div class="flex gap-2" role="group" aria-label={label}>
 		{#each ratings as rating}
 			<button
 				type="button"

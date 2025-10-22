@@ -62,7 +62,7 @@
 		>
 			<div class="text-3xl mb-2">✨</div>
 			<h2 class="text-lg font-semibold mb-1">Log New Brew</h2>
-			<p class="text-sm text-blue-100">Quick log parameters in <30 seconds</p>
+			<p class="text-sm text-blue-100">Quick log parameters in &lt;30 seconds</p>
 		</a>
 
 		<div class="grid grid-cols-2 gap-4">
@@ -99,8 +99,6 @@
 				<h2 class="text-lg font-semibold text-gray-500 mb-2">Analytics (Coming Soon)</h2>
 				<p class="text-sm text-gray-500">Discover trends and optimize your technique</p>
 			</div>
-		</div>
-
 		</div>
 	</div>
 
