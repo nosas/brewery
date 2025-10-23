@@ -12,6 +12,7 @@
 	} = $props();
 
 	let selectedFile = $state<File | null>(null);
+	let fileInput = $state<HTMLInputElement | null>(null);
 	let imageType = $state<'brew_photo' | 'grind_photo'>('brew_photo');
 	let uploading = $state(false);
 	let previewUrl = $state<string | null>(null);
@@ -43,6 +44,9 @@
 		if (previewUrl) {
 			URL.revokeObjectURL(previewUrl);
 			previewUrl = null;
+		}
+		if (fileInput) {
+			fileInput.value = '';
 		}
 	}
 </script>
@@ -78,6 +82,7 @@
 				type="file"
 				accept="image/jpeg,image/png,image/webp"
 				onchange={handleFileSelect}
+				bind:this={fileInput}
 				class="hidden"
 			/>
 		</div>
@@ -118,11 +123,26 @@
 				</div>
 			</div>
 
-			<form method="POST" action="?/uploadImage" use:enhance enctype="multipart/form-data">
-				<input type="hidden" name="brew_id" value={brewId} />
-				<input type="hidden" name="image_type" value={imageType} />
-				<input type="file" name="image" bind:files={selectedFile ? [selectedFile] : []} hidden />
+			<form
+				method="POST"
+				action="?/uploadImage"
+				use:enhance={() => {
+					uploading = true;
+					return async ({ update, formData }) => {
+						// Add the file to formData
+						if (selectedFile) {
+							formData.set('image', selectedFile);
+						}
+						formData.set('brew_id', brewId);
+						formData.set('image_type', imageType);
 
+						await update();
+						uploading = false;
+						cancelUpload();
+					};
+				}}
+				enctype="multipart/form-data"
+			>
 				<div class="flex gap-3">
 					<button
 						type="submit"
