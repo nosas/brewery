@@ -17,6 +17,7 @@
 	let grindSetting = $state(brew.grind_setting);
 	let coffeeWeight = $state(brew.coffee_weight_grams.toString());
 	let waterWeight = $state(brew.water_weight_grams.toString());
+	let blendDetails = $state(brew.blend_details || '');
 	let totalTime = $state(brew.total_brew_time_seconds?.toString() || '');
 	let bloomTime = $state(brew.bloom_time_seconds?.toString() || '');
 	let ratingSweetness = $state(brew.rating_sweetness);
@@ -89,6 +90,13 @@
 			<p class="text-sm text-gray-600">
 				Template: <span class="font-medium">{brew.templates.name}</span>
 			</p>
+		{/if}
+
+		{#if brew.blend_details}
+			<div class="mt-3 px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg">
+				<p class="text-xs font-medium text-amber-900 mb-1">Experimental Blend:</p>
+				<p class="text-sm text-amber-800">{brew.blend_details}</p>
+			</div>
 		{/if}
 	</div>
 
@@ -169,6 +177,24 @@
 						>
 					</p>
 				{/if}
+
+				<!-- Blend Details (for experimental blends) -->
+				<div class="bg-amber-50 border border-amber-200 rounded-lg p-3">
+					<label for="blend_details" class="block text-sm font-medium text-amber-900 mb-1">
+						Blend Details (Optional)
+					</label>
+					<input
+						type="text"
+						id="blend_details"
+						name="blend_details"
+						bind:value={blendDetails}
+						class="w-full px-3 py-2 border border-amber-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-white"
+						placeholder="e.g., 10g Ethiopia + 8g Colombia"
+					/>
+					<p class="mt-1 text-xs text-amber-700">
+						Specify exact bean weights for experimental blends
+					</p>
+				</div>
 
 				<!-- Times -->
 				<div class="grid grid-cols-2 gap-4">

@@ -33,6 +33,7 @@ export const actions: Actions = {
 		const grind_setting = formData.get('grind_setting')?.toString().trim();
 		const coffee_weight_grams = formData.get('coffee_weight_grams')?.toString();
 		const water_weight_grams = formData.get('water_weight_grams')?.toString();
+		const blend_details = formData.get('blend_details')?.toString().trim() || null;
 		const total_brew_time_seconds = formData.get('total_brew_time_seconds')?.toString();
 		const bloom_time_seconds = formData.get('bloom_time_seconds')?.toString();
 
@@ -89,6 +90,7 @@ export const actions: Actions = {
 			grind_setting,
 			coffee_weight_grams: coffeeWeight,
 			water_weight_grams: waterWeight,
+			blend_details,
 			total_brew_time_seconds: totalTime,
 			bloom_time_seconds: bloomTime,
 			is_draft: true // Always save as draft initially

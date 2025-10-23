@@ -25,6 +25,7 @@ export const actions: Actions = {
 		const grind_setting = formData.get('grind_setting')?.toString().trim();
 		const coffee_weight_grams = formData.get('coffee_weight_grams')?.toString();
 		const water_weight_grams = formData.get('water_weight_grams')?.toString();
+		const blend_details = formData.get('blend_details')?.toString().trim() || null;
 		const total_brew_time_seconds = formData.get('total_brew_time_seconds')?.toString();
 		const bloom_time_seconds = formData.get('bloom_time_seconds')?.toString();
 		const rating_sweetness = formData.get('rating_sweetness')?.toString();
@@ -45,6 +46,7 @@ export const actions: Actions = {
 			grind_setting,
 			coffee_weight_grams: parseFloat(coffee_weight_grams),
 			water_weight_grams: parseFloat(water_weight_grams),
+			blend_details,
 			total_brew_time_seconds: total_brew_time_seconds ? parseInt(total_brew_time_seconds) : null,
 			bloom_time_seconds: bloom_time_seconds ? parseInt(bloom_time_seconds) : null,
 			rating_sweetness: rating_sweetness ? parseInt(rating_sweetness) : null,

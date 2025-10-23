@@ -148,6 +148,23 @@
 			</div>
 		</div>
 
+		<!-- Blend Details (Optional - for experimental blends) -->
+		<div class="bg-amber-50 border border-amber-200 rounded-lg p-4">
+			<label for="blend_details" class="block text-sm font-medium text-amber-900 mb-1">
+				Blend Details (Optional)
+			</label>
+			<input
+				type="text"
+				id="blend_details"
+				name="blend_details"
+				class="w-full px-3 py-2 border border-amber-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-white"
+				placeholder="e.g., 10g Ethiopia Yirgacheffe + 8g Colombia Supremo"
+			/>
+			<p class="mt-1 text-xs text-amber-700">
+				For experimental blends, specify the exact beans and weights. For regular blends, create a bean with blend composition instead.
+			</p>
+		</div>
+
 		<!-- Optional Times -->
 		<div class="grid grid-cols-2 gap-4">
 			<div>

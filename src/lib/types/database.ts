@@ -103,6 +103,7 @@ export interface Database {
 					rating_body: number | null;
 					rating_aftertaste: number | null;
 					notes: string | null;
+					blend_details: string | null;
 					is_experiment: boolean;
 					experiment_name: string | null;
 					experiment_variables: string | null;
@@ -125,6 +126,7 @@ export interface Database {
 					rating_body?: number | null;
 					rating_aftertaste?: number | null;
 					notes?: string | null;
+					blend_details?: string | null;
 					is_experiment?: boolean;
 					experiment_name?: string | null;
 					experiment_variables?: string | null;
@@ -147,6 +149,7 @@ export interface Database {
 					rating_body?: number | null;
 					rating_aftertaste?: number | null;
 					notes?: string | null;
+					blend_details?: string | null;
 					is_experiment?: boolean;
 					experiment_name?: string | null;
 					experiment_variables?: string | null;

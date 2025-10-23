@@ -58,6 +58,12 @@
 		</p>
 	{/if}
 
+	{#if brew.blend_details}
+		<div class="mt-2 px-2 py-1 bg-amber-50 border border-amber-200 rounded text-xs text-amber-800">
+			Blend: {brew.blend_details}
+		</div>
+	{/if}
+
 	{#if brew.notes && !brew.is_draft}
 		<p class="text-sm text-gray-600 mt-2 line-clamp-2">
 			{brew.notes}
