@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import imageCompression from 'browser-image-compression';
 
 	let {
 		brewId,
@@ -15,32 +16,68 @@
 	let fileInput = $state<HTMLInputElement | null>(null);
 	let imageType = $state<'brew_photo' | 'grind_photo'>('brew_photo');
 	let uploading = $state(false);
+	let compressing = $state(false);
 	let previewUrl = $state<string | null>(null);
+	let originalSize = $state<number>(0);
+	let compressedSize = $state<number>(0);
 
-	function handleFileSelect(event: Event) {
+	async function handleFileSelect(event: Event) {
 		const input = event.target as HTMLInputElement;
 		const file = input.files?.[0];
 
-		if (file) {
-			// Validate file type
-			if (!file.type.startsWith('image/')) {
-				alert('Please select an image file');
-				return;
-			}
+		if (!file) return;
 
-			// Validate file size (5MB max)
-			if (file.size > 5 * 1024 * 1024) {
-				alert('Image must be smaller than 5MB');
-				return;
-			}
+		// Validate file type
+		if (!file.type.startsWith('image/')) {
+			alert('Please select an image file');
+			return;
+		}
 
+		// Validate file size (10MB max before compression)
+		if (file.size > 10 * 1024 * 1024) {
+			alert('Image must be smaller than 10MB');
+			return;
+		}
+
+		originalSize = file.size;
+		compressing = true;
+
+		try {
+			// Compression options (targeting 80-90% reduction)
+			const options = {
+				maxSizeMB: 0.5, // 500KB target
+				maxWidthOrHeight: 1920,
+				useWebWorker: true,
+				fileType: 'image/webp', // WebP for best compression
+				initialQuality: 0.85
+			};
+
+			// Compress image
+			const compressedFile = await imageCompression(file, options);
+			compressedSize = compressedFile.size;
+
+			console.log('Image compression:');
+			console.log('Original:', (originalSize / 1024 / 1024).toFixed(2), 'MB');
+			console.log('Compressed:', (compressedSize / 1024).toFixed(0), 'KB');
+			console.log('Savings:', (((originalSize - compressedSize) / originalSize) * 100).toFixed(1), '%');
+
+			selectedFile = compressedFile;
+			previewUrl = URL.createObjectURL(compressedFile);
+		} catch (error) {
+			console.error('Compression failed, using original:', error);
+			// Fallback to original if compression fails
 			selectedFile = file;
+			compressedSize = file.size;
 			previewUrl = URL.createObjectURL(file);
+		} finally {
+			compressing = false;
 		}
 	}
 
 	function cancelUpload() {
 		selectedFile = null;
+		originalSize = 0;
+		compressedSize = 0;
 		if (previewUrl) {
 			URL.revokeObjectURL(previewUrl);
 			previewUrl = null;
@@ -86,12 +123,35 @@
 				class="hidden"
 			/>
 		</div>
-	{:else}
+
+		<!-- Compressing Indicator -->
+		{#if compressing}
+			<div class="text-center py-4">
+				<div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+				<p class="mt-2 text-sm text-gray-600">Compressing image...</p>
+			</div>
+		{/if}
+	{:else if !compressing}
 		<!-- Preview and Upload -->
 		<div class="border border-gray-200 rounded-lg p-4">
 			<div class="mb-4">
 				<img src={previewUrl} alt="Preview" class="w-full rounded-lg max-h-64 object-cover" />
 			</div>
+
+			<!-- Compression Stats -->
+			{#if originalSize > 0 && compressedSize > 0}
+				<div class="mb-4 px-3 py-2 bg-green-50 border border-green-200 rounded-lg">
+					<p class="text-xs font-medium text-green-900 mb-1">Image Optimized</p>
+					<div class="flex items-center justify-between text-xs text-green-800">
+						<span>
+							{(originalSize / 1024 / 1024).toFixed(2)}MB → {(compressedSize / 1024).toFixed(0)}KB
+						</span>
+						<span class="font-semibold">
+							{(((originalSize - compressedSize) / originalSize) * 100).toFixed(0)}% smaller
+						</span>
+					</div>
+				</div>
+			{/if}
 
 			<div class="mb-4">
 				<label class="block text-sm font-medium text-gray-700 mb-2">Image Type</label>
