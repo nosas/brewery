@@ -53,6 +53,14 @@
 						Templates
 					</a>
 					<a
+						href="/analytics"
+						class="text-sm font-medium transition-colors {isActive('/analytics')
+							? 'text-blue-600'
+							: 'text-gray-600 hover:text-gray-900'}"
+					>
+						Analytics
+					</a>
+					<a
 						href="/brews/new"
 						class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
 					>

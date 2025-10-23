@@ -92,13 +92,14 @@
 				<p class="text-sm text-gray-500">Log your pourover parameters and ratings</p>
 			</div>
 
-			<div
-				class="bg-gray-50 p-6 rounded-lg border border-gray-200 opacity-60 cursor-not-allowed"
+			<a
+				href="/analytics"
+				class="bg-white p-6 rounded-lg shadow border border-gray-200 hover:shadow-md transition-shadow"
 			>
 				<div class="text-3xl mb-3">📊</div>
-				<h2 class="text-lg font-semibold text-gray-500 mb-2">Analytics (Coming Soon)</h2>
-				<p class="text-sm text-gray-500">Discover trends and optimize your technique</p>
-			</div>
+				<h2 class="text-lg font-semibold text-gray-900 mb-2">Analytics</h2>
+				<p class="text-sm text-gray-600">Discover trends and optimize your technique</p>
+			</a>
 		</div>
 	</div>
 
