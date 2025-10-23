@@ -12,6 +12,7 @@
 	let showFilters = $state(false);
 
 	// Filter form state
+	let searchQuery = $state(data.filters.searchQuery || '');
 	let selectedBeans = $state<string[]>(data.filters.beanIds || []);
 	let selectedTemplate = $state(data.filters.templateId || '');
 	let minRating = $state(data.filters.minRating || '');
@@ -22,6 +23,7 @@
 
 	// Check if any filters are active
 	const hasActiveFilters = $derived(
+		searchQuery ||
 		selectedBeans.length > 0 ||
 			selectedTemplate ||
 			minRating ||
@@ -35,6 +37,7 @@
 	function buildFilterUrl(): string {
 		const params = new URLSearchParams();
 
+		if (searchQuery) params.set('q', searchQuery);
 		if (selectedBeans.length > 0) params.set('beans', selectedBeans.join(','));
 		if (selectedTemplate) params.set('template', selectedTemplate);
 		if (minRating) params.set('rating', minRating);
@@ -55,6 +58,7 @@
 	}
 
 	function clearFilters() {
+		searchQuery = '';
 		selectedBeans = [];
 		selectedTemplate = '';
 		minRating = '';
@@ -78,6 +82,55 @@
 		>
 			New Brew
 		</a>
+	</div>
+
+	<!-- Search Box -->
+	<div class="mb-4">
+		<div class="relative">
+			<input
+				type="text"
+				bind:value={searchQuery}
+				placeholder="Search brews (bean name, notes, experiments, blends...)"
+				class="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+				onkeydown={(e) => {
+					if (e.key === 'Enter') {
+						window.location.href = buildFilterUrl();
+					}
+				}}
+			/>
+			<svg
+				class="absolute left-3 top-2.5 h-5 w-5 text-gray-400"
+				fill="none"
+				viewBox="0 0 24 24"
+				stroke="currentColor"
+			>
+				<path
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					stroke-width="2"
+					d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+				/>
+			</svg>
+			{#if searchQuery}
+				<button
+					type="button"
+					onclick={() => {
+						searchQuery = '';
+						window.location.href = buildFilterUrl();
+					}}
+					class="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600"
+				>
+					<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M6 18L18 6M6 6l12 12"
+						/>
+					</svg>
+				</button>
+			{/if}
+		</div>
 	</div>
 
 	<!-- Filter Toggle -->

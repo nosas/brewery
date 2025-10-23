@@ -13,6 +13,10 @@
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const { brew } = data;
 
+	// Save as template modal state
+	let showTemplateModal = $state(false);
+	let templateName = $state('');
+
 	// Form state for editing
 	let grindSetting = $state(brew.grind_setting);
 	let coffeeWeight = $state(brew.coffee_weight_grams.toString());
@@ -371,6 +375,20 @@
 		</a>
 	</div>
 
+	<!-- Save as Template Button -->
+	<div class="mt-4">
+		<button
+			type="button"
+			onclick={() => {
+				templateName = `${brew.beans?.name || 'Brew'} - ${new Date().toLocaleDateString()}`;
+				showTemplateModal = true;
+			}}
+			class="w-full btn-touch bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors"
+		>
+			Save as Template
+		</button>
+	</div>
+
 	<!-- Metadata -->
 	<div class="mt-6 text-center">
 		<p class="text-xs text-gray-500">
@@ -380,4 +398,68 @@
 			{/if}
 		</p>
 	</div>
+
+	<!-- Save as Template Modal -->
+	{#if showTemplateModal}
+		<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+			<div class="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+				<h3 class="text-lg font-semibold text-gray-900 mb-2">Save as Template</h3>
+				<p class="text-sm text-gray-600 mb-4">
+					Create a reusable template from this brew's parameters.
+				</p>
+
+				{#if form?.templateCreated}
+					<div class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg mb-4">
+						Template created successfully!
+					</div>
+				{/if}
+
+				<form method="POST" action="?/saveAsTemplate" use:enhance>
+					<div class="mb-4">
+						<label for="template_name" class="block text-sm font-medium text-gray-700 mb-2">
+							Template Name
+						</label>
+						<input
+							type="text"
+							id="template_name"
+							name="template_name"
+							required
+							bind:value={templateName}
+							class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+							placeholder="e.g., Ethiopia Morning V60"
+						/>
+					</div>
+
+					<div class="bg-gray-50 border border-gray-200 rounded-lg p-3 mb-4">
+						<p class="text-xs font-medium text-gray-700 mb-2">Template will include:</p>
+						<ul class="text-xs text-gray-600 space-y-1">
+							<li>• Bean: {brew.beans?.name}</li>
+							<li>• Grind: {brew.grind_setting}</li>
+							<li>• Coffee: {brew.coffee_weight_grams}g</li>
+							<li>• Water: {brew.water_weight_grams}g</li>
+							{#if brew.bloom_time_seconds}
+								<li>• Bloom Time: {brew.bloom_time_seconds}s</li>
+							{/if}
+						</ul>
+					</div>
+
+					<div class="flex gap-3">
+						<button
+							type="submit"
+							class="flex-1 btn-touch bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors"
+						>
+							Create Template
+						</button>
+						<button
+							type="button"
+							onclick={() => (showTemplateModal = false)}
+							class="flex-1 btn-touch bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-colors"
+						>
+							Cancel
+						</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	{/if}
 </div>

@@ -4,6 +4,7 @@ import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ url }) => {
 	// Get filter parameters from URL
+	const searchQuery = url.searchParams.get('q') || null;
 	const beanIds = url.searchParams.get('beans')?.split(',').filter(Boolean) || [];
 	const templateId = url.searchParams.get('template') || null;
 	const minRating = url.searchParams.get('rating') || null;
@@ -59,8 +60,28 @@ export const load: PageServerLoad = async ({ url }) => {
 		};
 	}
 
-	// Filter by rating client-side (since it requires calculating average)
+	// Filter by rating and search client-side
 	let filteredBrews = brews || [];
+
+	// Search filter (searches bean name, notes, experiment name)
+	if (searchQuery) {
+		const query = searchQuery.toLowerCase();
+		filteredBrews = filteredBrews.filter((brew: any) => {
+			const beanName = brew.beans?.name?.toLowerCase() || '';
+			const notes = brew.notes?.toLowerCase() || '';
+			const experimentName = brew.experiment_name?.toLowerCase() || '';
+			const blendDetails = brew.blend_details?.toLowerCase() || '';
+
+			return (
+				beanName.includes(query) ||
+				notes.includes(query) ||
+				experimentName.includes(query) ||
+				blendDetails.includes(query)
+			);
+		});
+	}
+
+	// Rating filter
 	if (minRating) {
 		const minRatingNum = parseFloat(minRating);
 		filteredBrews = filteredBrews.filter((brew: any) => {
@@ -80,6 +101,7 @@ export const load: PageServerLoad = async ({ url }) => {
 		beans: (beansResult.data as any[]) || [],
 		templates: (templatesResult.data as any[]) || [],
 		filters: {
+			searchQuery,
 			beanIds,
 			templateId,
 			minRating,

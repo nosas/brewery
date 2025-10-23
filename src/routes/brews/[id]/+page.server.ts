@@ -110,5 +110,45 @@ export const actions: Actions = {
 		}
 
 		return { success: true };
+	},
+
+	saveAsTemplate: async ({ request, params }) => {
+		const formData = await request.formData();
+		const templateName = formData.get('template_name')?.toString().trim();
+
+		if (!templateName) {
+			return fail(400, { error: 'Template name is required' });
+		}
+
+		// Get the brew to copy parameters from
+		const { data: brew } = await supabase
+			.from('brews')
+			.select('*')
+			.eq('id', params.id)
+			.single();
+
+		if (!brew) {
+			return fail(404, { error: 'Brew not found' });
+		}
+
+		// Create template from brew parameters
+		const { error: insertError } = await (supabase
+			.from('templates')
+			.insert({
+				name: templateName,
+				bean_id: brew.bean_id,
+				grind_setting: brew.grind_setting,
+				coffee_weight_grams: brew.coffee_weight_grams,
+				water_weight_grams: brew.water_weight_grams,
+				bloom_time_seconds: brew.bloom_time_seconds,
+				notes: brew.notes
+			}) as any);
+
+		if (insertError) {
+			console.error('Error creating template:', insertError);
+			return fail(500, { error: 'Failed to create template. Please try again.' });
+		}
+
+		return { success: true, templateCreated: true };
 	}
 };
