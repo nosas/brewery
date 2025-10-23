@@ -13,6 +13,7 @@
 	} = $props();
 
 	let selectedFile = $state<File | null>(null);
+	let compressedFile = $state<File | null>(null);
 	let fileInput = $state<HTMLInputElement | null>(null);
 	let imageType = $state<'brew_photo' | 'grind_photo'>('brew_photo');
 	let uploading = $state(false);
@@ -53,20 +54,22 @@
 			};
 
 			// Compress image
-			const compressedFile = await imageCompression(file, options);
-			compressedSize = compressedFile.size;
+			const compressed = await imageCompression(file, options);
+			compressedSize = compressed.size;
 
 			console.log('Image compression:');
 			console.log('Original:', (originalSize / 1024 / 1024).toFixed(2), 'MB');
 			console.log('Compressed:', (compressedSize / 1024).toFixed(0), 'KB');
 			console.log('Savings:', (((originalSize - compressedSize) / originalSize) * 100).toFixed(1), '%');
 
-			selectedFile = compressedFile;
-			previewUrl = URL.createObjectURL(compressedFile);
+			selectedFile = file; // Keep original for display purposes
+			compressedFile = compressed; // Store compressed for upload
+			previewUrl = URL.createObjectURL(compressed);
 		} catch (error) {
 			console.error('Compression failed, using original:', error);
 			// Fallback to original if compression fails
 			selectedFile = file;
+			compressedFile = file;
 			compressedSize = file.size;
 			previewUrl = URL.createObjectURL(file);
 		} finally {
@@ -76,6 +79,7 @@
 
 	function cancelUpload() {
 		selectedFile = null;
+		compressedFile = null;
 		originalSize = 0;
 		compressedSize = 0;
 		if (previewUrl) {
@@ -186,16 +190,17 @@
 			<form
 				method="POST"
 				action="?/uploadImage"
-				use:enhance={() => {
+				use:enhance={({ formData }) => {
 					uploading = true;
-					return async ({ update, formData }) => {
-						// Add the file to formData
-						if (selectedFile) {
-							formData.set('image', selectedFile);
-						}
-						formData.set('brew_id', brewId);
-						formData.set('image_type', imageType);
 
+					// Remove any existing image field and add our compressed file
+					formData.delete('image');
+					if (compressedFile) {
+						formData.append('image', compressedFile, compressedFile.name);
+						console.log('Adding compressed file to FormData:', compressedFile.name, compressedFile.size, 'bytes');
+					}
+
+					return async ({ update }) => {
 						await update();
 						uploading = false;
 						cancelUpload();
@@ -203,10 +208,13 @@
 				}}
 				enctype="multipart/form-data"
 			>
+				<input type="hidden" name="brew_id" value={brewId} />
+				<input type="hidden" name="image_type" value={imageType} />
+
 				<div class="flex gap-3">
 					<button
 						type="submit"
-						disabled={uploading}
+						disabled={uploading || !selectedFile}
 						class="flex-1 btn-touch bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:opacity-50"
 					>
 						{uploading ? 'Uploading...' : 'Upload Image'}

@@ -165,13 +165,20 @@ export const actions: Actions = {
 		const imageFile = formData.get('image') as File;
 		const imageType = formData.get('image_type')?.toString() as 'brew_photo' | 'grind_photo';
 
+		console.log('Upload request:', {
+			hasFile: !!imageFile,
+			fileSize: imageFile?.size,
+			imageType,
+			brewId: params.id
+		});
+
 		if (!imageFile || imageFile.size === 0) {
 			return fail(400, { error: 'Please select an image' });
 		}
 
-		// Validate file size (5MB)
-		if (imageFile.size > 5 * 1024 * 1024) {
-			return fail(400, { error: 'Image must be smaller than 5MB' });
+		// Validate file size (1MB max after compression)
+		if (imageFile.size > 1 * 1024 * 1024) {
+			return fail(400, { error: 'Image must be smaller than 1MB (compression should handle this automatically)' });
 		}
 
 		// Generate unique filename
