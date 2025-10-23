@@ -36,6 +36,9 @@ export const actions: Actions = {
 		const blend_details = formData.get('blend_details')?.toString().trim() || null;
 		const total_brew_time_seconds = formData.get('total_brew_time_seconds')?.toString();
 		const bloom_time_seconds = formData.get('bloom_time_seconds')?.toString();
+		const is_experiment = formData.get('is_experiment')?.toString() === 'true';
+		const experiment_name = formData.get('experiment_name')?.toString().trim() || null;
+		const experiment_variables = formData.get('experiment_variables')?.toString().trim() || null;
 
 		// Validate required fields
 		if (!bean_id) {
@@ -93,6 +96,9 @@ export const actions: Actions = {
 			blend_details,
 			total_brew_time_seconds: totalTime,
 			bloom_time_seconds: bloomTime,
+			is_experiment,
+			experiment_name,
+			experiment_variables,
 			is_draft: true // Always save as draft initially
 		};
 

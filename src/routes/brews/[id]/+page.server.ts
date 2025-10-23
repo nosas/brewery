@@ -28,6 +28,9 @@ export const actions: Actions = {
 		const blend_details = formData.get('blend_details')?.toString().trim() || null;
 		const total_brew_time_seconds = formData.get('total_brew_time_seconds')?.toString();
 		const bloom_time_seconds = formData.get('bloom_time_seconds')?.toString();
+		const is_experiment = formData.get('is_experiment') === 'on';
+		const experiment_name = formData.get('experiment_name')?.toString().trim() || null;
+		const experiment_variables = formData.get('experiment_variables')?.toString().trim() || null;
 		const rating_sweetness = formData.get('rating_sweetness')?.toString();
 		const rating_acidity = formData.get('rating_acidity')?.toString();
 		const rating_body = formData.get('rating_body')?.toString();
@@ -49,6 +52,9 @@ export const actions: Actions = {
 			blend_details,
 			total_brew_time_seconds: total_brew_time_seconds ? parseInt(total_brew_time_seconds) : null,
 			bloom_time_seconds: bloom_time_seconds ? parseInt(bloom_time_seconds) : null,
+			is_experiment,
+			experiment_name,
+			experiment_variables,
 			rating_sweetness: rating_sweetness ? parseInt(rating_sweetness) : null,
 			rating_acidity: rating_acidity ? parseInt(rating_acidity) : null,
 			rating_body: rating_body ? parseInt(rating_body) : null,
