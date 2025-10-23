@@ -392,9 +392,9 @@ None directly - this is foundational infrastructure
 
 **Duration Estimate**: 5-7 days
 
-**Priority**: LOW - Future enhancement after MVP validation
+**Priority**: MEDIUM - Useful enhancement after MVP validation
 
-**Note**: Only implement if user validates MVP with regular usage (3+ months)
+**Note**: Implement after validating MVP with regular usage (2-3 months)
 
 ### Phase 4.1: Basic Visualizations
 
@@ -412,6 +412,12 @@ None directly - this is foundational infrastructure
 #### User Stories
 New stories needed - not currently defined
 
+#### Acceptance Test
+- [ ] Charts display accurately with test data
+- [ ] Charts responsive on mobile
+- [ ] Date range filtering works
+- [ ] Can identify trends visually
+
 ---
 
 ### Phase 4.2: Statistical Analysis
@@ -426,6 +432,12 @@ New stories needed - not currently defined
 #### User Stories
 New stories needed - not currently defined
 
+#### Acceptance Test
+- [ ] Correlations calculated correctly
+- [ ] Statistical significance indicated
+- [ ] Best parameters per bean identified
+- [ ] Trends show improvement over time
+
 ---
 
 ### Phase 4.3: Recommendations Engine (Stretch Goal)
@@ -439,6 +451,264 @@ New stories needed - not currently defined
 
 #### User Stories
 New stories needed - not currently defined
+
+#### Acceptance Test
+- [ ] Recommendations based on sufficient data
+- [ ] Suggestions improve over time with more data
+- [ ] Recommendations are actionable
+
+---
+
+### Phase 4 Milestone: Analytics Complete
+
+**Success Criteria**:
+- [ ] Basic charts implemented and working
+- [ ] Statistical analysis provides insights
+- [ ] Can identify optimal parameters per bean
+- [ ] Analytics support data-driven brewing improvements
+
+**User Value**: Automated insights replace manual analysis
+
+---
+
+## Phase 5: Authentication & Security (MANDATORY PRE-PRODUCTION)
+
+**Goal**: Secure the application for production deployment with real user data
+
+**Duration Estimate**: 1-2 days
+
+**Priority**: CRITICAL - Must complete before production deployment with real data
+
+**When to implement**: After all features are complete and tested with sample data, before switching to daily production use
+
+### Why After All Features?
+- Allows maximum development speed during Phases 1-4
+- Simplifies testing and debugging with test data
+- Auth adds complexity that can slow down iteration
+- Once all features work, adding auth is straightforward
+
+### Why Before Production?
+- **MANDATORY** for protecting personal brew data
+- Currently anyone with URL can read/write all data
+- Prevents accidental or malicious data corruption
+- Required for long-term daily use with real brew logs
+
+### Phase 5.1: Supabase Authentication Setup
+
+#### Tasks
+1. **Configure Supabase Auth**
+   - Enable email authentication in Supabase dashboard
+   - Choose auth method: Magic Link (recommended) or Email + Password
+   - Configure email templates (optional customization)
+   - Set up allowed redirect URLs for localhost and production
+
+2. **Database Schema Updates**
+   - Add `user_id UUID REFERENCES auth.users(id)` to all tables
+   - Create migration to add user_id columns
+   - Backfill existing data with single user ID (for MVP data migration)
+
+3. **Row Level Security (RLS) Policies**
+   - Enable RLS on `beans`, `templates`, `brews`, `brew_images` tables
+   - Create policies for each table:
+     - SELECT: `auth.uid() = user_id`
+     - INSERT: `auth.uid() = user_id`
+     - UPDATE: `auth.uid() = user_id`
+     - DELETE: `auth.uid() = user_id`
+
+#### SQL Migration
+```sql
+-- Migration: add_authentication.sql
+
+-- Add user_id columns
+ALTER TABLE beans ADD COLUMN user_id UUID REFERENCES auth.users(id) NOT NULL DEFAULT auth.uid();
+ALTER TABLE templates ADD COLUMN user_id UUID REFERENCES auth.users(id) NOT NULL DEFAULT auth.uid();
+ALTER TABLE brews ADD COLUMN user_id UUID REFERENCES auth.users(id) NOT NULL DEFAULT auth.uid();
+ALTER TABLE brew_images ADD COLUMN user_id UUID REFERENCES auth.users(id) NOT NULL DEFAULT auth.uid();
+
+-- Enable RLS
+ALTER TABLE beans ENABLE ROW LEVEL SECURITY;
+ALTER TABLE templates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE brews ENABLE ROW LEVEL SECURITY;
+ALTER TABLE brew_images ENABLE ROW LEVEL SECURITY;
+
+-- Create RLS policies for beans
+CREATE POLICY "Users can manage own beans" ON beans
+  FOR ALL USING (auth.uid() = user_id);
+
+-- Create RLS policies for templates
+CREATE POLICY "Users can manage own templates" ON templates
+  FOR ALL USING (auth.uid() = user_id);
+
+-- Create RLS policies for brews
+CREATE POLICY "Users can manage own brews" ON brews
+  FOR ALL USING (auth.uid() = user_id);
+
+-- Create RLS policies for brew_images
+CREATE POLICY "Users can manage own brew_images" ON brew_images
+  FOR ALL USING (auth.uid() = user_id);
+```
+
+### Phase 5.2: Authentication UI Implementation
+
+#### Tasks
+1. **Create Auth Routes**
+   - Create `/login` page with email input form
+   - Create `/auth/callback/+server.ts` for handling auth redirects
+   - Add logout button to app layout/header
+
+2. **Auth Components**
+   - Create `LoginForm.svelte` component
+   - Add auth state indicator in header (show logged-in email)
+   - Add loading states for auth operations
+
+3. **Session Management**
+   - Update `src/lib/supabase.ts` to handle auth session
+   - Create `+layout.server.ts` to check auth on all routes
+   - Redirect unauthenticated users to `/login`
+   - Handle session refresh automatically
+
+4. **Protected Routes**
+   - Add auth check to all page `+page.server.ts` load functions
+   - Return 401/redirect if not authenticated
+   - Allow only `/login` and `/auth/callback` for unauthenticated users
+
+#### User Stories Covered
+- **New Story**: As a user, I want my brew data to be private and secure
+
+#### Acceptance Test
+- [ ] Can sign up with email (magic link or password)
+- [ ] Can log in with existing account
+- [ ] Can log out and session is cleared
+- [ ] Cannot access app pages without authentication
+- [ ] Can only see my own brews, beans, templates
+- [ ] Auth persists across browser sessions
+- [ ] Auth works on mobile Safari and Chrome Android
+
+### Phase 5.3: Storage Security & Optimization
+
+#### Tasks
+1. **Configure Storage Bucket Policies**
+   - Enable RLS on `brew_images` storage bucket
+   - Create policy: only authenticated users can upload
+   - Create policy: users can only access their own images
+
+2. **Update Image Upload Logic**
+   - Modify upload path to include user_id: `{user_id}/{brew_id}/{filename}`
+   - Update image URLs to use authenticated storage access
+   - Test image upload/display with auth
+
+3. **Image Optimization (Storage Saving)**
+   - Implement client-side image compression before upload
+   - Use browser Canvas API to resize images to max 1920px width
+   - Compress to WebP format (90% quality) for ~80% size reduction
+   - Add compression toggle for "Save original quality" option
+   - Show estimated storage usage in user profile
+
+#### Storage Optimization Strategy
+
+**Problem**: iPhone photos are typically 2-4MB each in HEIC/JPEG format
+- 1GB free tier = ~250-500 photos maximum
+- Heavy user could hit limit in 6-12 months
+
+**Solution**: Multi-layered optimization
+1. **Client-side compression** (before upload):
+   - Resize to max 1920x1080 (sufficient for mobile viewing)
+   - Convert to WebP format
+   - Target: 200-400KB per image (~80-90% reduction)
+   - Result: 1GB = 2,500-5,000 photos
+
+2. **Progressive enhancement**:
+   - Default: Auto-compress (save storage)
+   - Option: "Keep original quality" checkbox for important photos
+   - Batch compression for existing photos (migration tool)
+
+3. **Future fallback** (if needed):
+   - Monitor storage usage in app
+   - Warn at 80% capacity
+   - Offer upgrade path to Supabase paid tier ($25/month = 100GB)
+   - Alternative: Cloudflare R2 integration (10GB free, then $0.015/GB)
+
+#### Code Example: Image Compression Utility
+```typescript
+// src/lib/utils/imageCompression.ts
+
+export async function compressImage(
+  file: File,
+  maxWidth: number = 1920,
+  maxHeight: number = 1080,
+  quality: number = 0.9
+): Promise<File> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+
+    img.onload = () => {
+      let { width, height } = img;
+
+      // Calculate new dimensions maintaining aspect ratio
+      if (width > maxWidth) {
+        height = (height * maxWidth) / width;
+        width = maxWidth;
+      }
+      if (height > maxHeight) {
+        width = (width * maxHeight) / height;
+        height = maxHeight;
+      }
+
+      canvas.width = width;
+      canvas.height = height;
+      ctx?.drawImage(img, 0, 0, width, height);
+
+      canvas.toBlob(
+        (blob) => {
+          if (blob) {
+            const compressedFile = new File([blob], file.name.replace(/\.\w+$/, '.webp'), {
+              type: 'image/webp',
+              lastModified: Date.now(),
+            });
+            resolve(compressedFile);
+          } else {
+            reject(new Error('Compression failed'));
+          }
+        },
+        'image/webp',
+        quality
+      );
+    };
+
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+```
+
+#### Acceptance Test
+- [ ] Storage bucket requires authentication
+- [ ] Users can only access their own images
+- [ ] Images compressed before upload (200-400KB typical)
+- [ ] Original vs compressed quality acceptable for brew photos
+- [ ] Option to disable compression for specific photos
+- [ ] Storage usage displayed to user
+
+### Phase 5 Milestone: Production-Ready Application
+
+**Success Criteria**:
+- [ ] Authentication fully implemented and tested
+- [ ] All data protected by RLS policies
+- [ ] Storage secured and optimized
+- [ ] Cannot access other users' data
+- [ ] Image compression reduces storage by 80%+
+- [ ] Auth works seamlessly on mobile
+- [ ] Ready for daily production use
+
+**User Value**: Secure, private coffee logging with optimized storage
+
+**Storage Estimate After Optimization**:
+- Compressed photos: ~300KB average
+- 1GB free tier = ~3,300 photos
+- At 2 photos/day = 4.5 years of free storage
+- At 5 photos/day = 1.8 years of free storage
 
 ---
 
@@ -606,11 +876,17 @@ Phase 4.x (Future - order TBD)
 | Phase 3.4: Experiment View | 1 day | 16 days | Can compare experiments |
 | **Phase 3 Milestone** | **~16 days** | | **Feature-complete MVP** |
 | Phase 4: Analytics | 5-7 days | 21-23 days | Automated insights |
+| **Phase 4 Milestone** | **~23 days** | | **Complete feature set** |
+| Phase 5: Auth & Security | 1-2 days | 24-25 days | **PRODUCTION-READY** |
+| **Phase 5 Milestone** | **~25 days** | | **Secured for production** |
 
-**Total MVP (Phase 1-3)**: ~16 days of development
-**With Analytics (Phase 1-4)**: ~21-23 days of development
+**Total MVP (Phase 1-3)**: ~16 days of development (test with sample data)
+**With Analytics (Phase 1-4)**: ~23 days of development (full features, sample data)
+**Production-Ready (Phase 1-5)**: ~25 days of development (ready for real brew data)
 
 **Note**: Timeline assumes single developer working full-time. Adjust for part-time or learning curve.
+
+**IMPORTANT**: Do NOT store real brew data until Phase 5 (Authentication) is complete. Phases 1-4 should use test/sample data only.
 
 ---
 

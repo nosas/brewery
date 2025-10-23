@@ -204,7 +204,7 @@ The MVP focuses on **data entry perfection**. Advanced analytics come later.
 - Bean and template management
 - Brew history with filtering (by bean, date, rating)
 - Experiment tagging
-- Image uploads (optional but supported)
+- Image uploads with compression (to optimize storage)
 
 **Out of Scope for MVP**:
 - Charts and visualizations (Phase 4)
@@ -213,6 +213,30 @@ The MVP focuses on **data entry perfection**. Advanced analytics come later.
 - Water chemistry tracking
 - Multi-user support
 - Offline support (internet assumed)
+
+### Security & Authentication Timeline
+
+**Development Phases**:
+- **Phases 1-4**: Build all features using test/sample data
+  - App is publicly accessible (anyone with URL can read/write)
+  - DO NOT use for real brew logging during these phases
+  - Perfect for testing and feature development
+
+- **Phase 5 (Pre-Production)**: Implement authentication & security
+  - Add Supabase Auth (email magic link or password)
+  - Implement Row Level Security (RLS) policies
+  - Secure storage bucket with user-specific paths
+  - Implement image compression (80-90% storage savings)
+
+- **Production**: After Phase 5 only
+  - **MANDATORY**: Authentication MUST be complete before real daily use
+  - Only then start logging real brews with actual data
+
+**Why this order?**
+- Maximizes development speed during Phases 1-4
+- Auth complexity doesn't slow down feature iteration
+- All features tested and working before adding auth layer
+- Image compression prevents storage limit issues (1GB → 4+ years at 2 photos/day)
 
 ### Performance Requirements
 - Initial page load: <2 seconds on mobile 4G
