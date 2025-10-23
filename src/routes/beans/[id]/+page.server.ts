@@ -56,5 +56,33 @@ export const actions: Actions = {
 		}
 
 		return { success: true };
+	},
+
+	archive: async ({ params }) => {
+		const { error: updateError } = await (supabase
+			.from('beans')
+			.update({ is_archived: true })
+			.eq('id', params.id) as any);
+
+		if (updateError) {
+			console.error('Error archiving bean:', updateError);
+			return fail(500, { error: 'Failed to archive bean. Please try again.' });
+		}
+
+		return { success: true, archived: true };
+	},
+
+	unarchive: async ({ params }) => {
+		const { error: updateError } = await (supabase
+			.from('beans')
+			.update({ is_archived: false })
+			.eq('id', params.id) as any);
+
+		if (updateError) {
+			console.error('Error unarchiving bean:', updateError);
+			return fail(500, { error: 'Failed to unarchive bean. Please try again.' });
+		}
+
+		return { success: true, unarchived: true };
 	}
 };

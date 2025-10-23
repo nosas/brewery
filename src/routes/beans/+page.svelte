@@ -10,13 +10,27 @@
 </svelte:head>
 
 <div class="container mx-auto px-4 py-6 max-w-4xl">
-	<div class="flex items-center justify-between mb-6">
+	<div class="flex items-center justify-between mb-4">
 		<h1 class="text-2xl font-bold text-gray-900">Coffee Beans</h1>
 		<a
 			href="/beans/new"
 			class="btn-touch bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
 		>
 			Add Bean
+		</a>
+	</div>
+
+	<!-- Archive Toggle -->
+	<div class="mb-6">
+		<a
+			href="/beans{data.showArchived ? '' : '?archived=true'}"
+			class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+		>
+			{#if data.showArchived}
+				<span>✓ Showing Archived</span>
+			{:else}
+				<span>Show Archived</span>
+			{/if}
 		</a>
 	</div>
 

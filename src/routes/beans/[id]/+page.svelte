@@ -105,20 +105,42 @@
 				<p class="text-xs text-gray-500">Added {formatDate(bean.created_at)}</p>
 			</div>
 
-			<div class="mt-6 flex gap-3">
-				<button
-					type="button"
-					onclick={() => (isEditing = true)}
-					class="flex-1 btn-touch bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
-				>
-					Edit Bean
-				</button>
-				<a
-					href="/beans"
-					class="flex-1 btn-touch bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-colors text-center flex items-center justify-center"
-				>
-					Back to List
-				</a>
+			<div class="mt-6 flex flex-col gap-3">
+				<div class="flex gap-3">
+					<button
+						type="button"
+						onclick={() => (isEditing = true)}
+						class="flex-1 btn-touch bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
+					>
+						Edit Bean
+					</button>
+					<a
+						href="/beans"
+						class="flex-1 btn-touch bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-colors text-center flex items-center justify-center"
+					>
+						Back to List
+					</a>
+				</div>
+
+				{#if bean.is_archived}
+					<form method="POST" action="?/unarchive" use:enhance>
+						<button
+							type="submit"
+							class="w-full btn-touch bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors"
+						>
+							Unarchive Bean
+						</button>
+					</form>
+				{:else}
+					<form method="POST" action="?/archive" use:enhance>
+						<button
+							type="submit"
+							class="w-full btn-touch bg-gray-600 text-white rounded-lg font-medium hover:bg-gray-700 transition-colors"
+						>
+							Archive Bean
+						</button>
+					</form>
+				{/if}
 			</div>
 		{:else}
 			<!-- Edit Mode -->
