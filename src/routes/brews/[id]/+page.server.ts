@@ -13,8 +13,16 @@ export const load: PageServerLoad = async ({ params }) => {
 		throw error(404, 'Brew not found');
 	}
 
+	// Load images for this brew
+	const { data: images } = await supabase
+		.from('brew_images')
+		.select('*')
+		.eq('brew_id', params.id)
+		.order('created_at', { ascending: false });
+
 	return {
-		brew: brew as any
+		brew: brew as any,
+		images: (images as any[]) || []
 	};
 };
 
@@ -150,5 +158,98 @@ export const actions: Actions = {
 		}
 
 		return { success: true, templateCreated: true };
+	},
+
+	uploadImage: async ({ request, params }) => {
+		const formData = await request.formData();
+		const imageFile = formData.get('image') as File;
+		const imageType = formData.get('image_type')?.toString() as 'brew_photo' | 'grind_photo';
+
+		if (!imageFile || imageFile.size === 0) {
+			return fail(400, { error: 'Please select an image' });
+		}
+
+		// Validate file size (5MB)
+		if (imageFile.size > 5 * 1024 * 1024) {
+			return fail(400, { error: 'Image must be smaller than 5MB' });
+		}
+
+		// Generate unique filename
+		const fileExt = imageFile.name.split('.').pop();
+		const fileName = `${params.id}/${Date.now()}.${fileExt}`;
+
+		// Upload to Supabase Storage
+		const { data: uploadData, error: uploadError } = await supabase.storage
+			.from('brew_images')
+			.upload(fileName, imageFile, {
+				cacheControl: '3600',
+				upsert: false
+			});
+
+		if (uploadError) {
+			console.error('Error uploading image:', uploadError);
+			return fail(500, { error: 'Failed to upload image. Please try again.' });
+		}
+
+		// Get public URL
+		const {
+			data: { publicUrl }
+		} = supabase.storage.from('brew_images').getPublicUrl(fileName);
+
+		// Save image record to database
+		const { error: insertError } = await (supabase
+			.from('brew_images')
+			.insert({
+				brew_id: params.id,
+				image_url: publicUrl,
+				image_type: imageType
+			}) as any);
+
+		if (insertError) {
+			console.error('Error saving image record:', insertError);
+			// Try to delete uploaded file
+			await supabase.storage.from('brew_images').remove([fileName]);
+			return fail(500, { error: 'Failed to save image. Please try again.' });
+		}
+
+		return { success: true, imageUploaded: true };
+	},
+
+	deleteImage: async ({ request }) => {
+		const formData = await request.formData();
+		const imageId = formData.get('image_id')?.toString();
+
+		if (!imageId) {
+			return fail(400, { error: 'Image ID required' });
+		}
+
+		// Get image record to find the file path
+		const { data: image } = await supabase
+			.from('brew_images')
+			.select('image_url')
+			.eq('id', imageId)
+			.single();
+
+		if (image) {
+			// Extract filename from URL
+			const urlParts = image.image_url.split('/');
+			const fileName = urlParts.slice(-2).join('/'); // Get last two parts (brew_id/filename)
+
+			// Delete from storage
+			await supabase.storage.from('brew_images').remove([fileName]);
+		}
+
+		// Delete from database
+		const { error: deleteError } = await (supabase
+			.from('brew_images')
+			.delete()
+			.eq('id', imageId) as any);
+
+		if (deleteError) {
+			console.error('Error deleting image:', deleteError);
+			return fail(500, { error: 'Failed to delete image. Please try again.' });
+		}
+
+		return { success: true, imageDeleted: true };
 	}
 };

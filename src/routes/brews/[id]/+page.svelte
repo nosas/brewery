@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import RatingSlider from '$lib/components/RatingSlider.svelte';
+	import ImageUpload from '$lib/components/ImageUpload.svelte';
 	import {
 		formatDateTime,
 		formatTime,
@@ -373,6 +374,12 @@
 		>
 			Cancel
 		</a>
+	</div>
+
+	<!-- Images Section -->
+	<div class="mt-6 bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+		<h2 class="text-lg font-semibold text-gray-900 mb-4">Photos</h2>
+		<ImageUpload brewId={brew.id} images={data.images} />
 	</div>
 
 	<!-- Save as Template Button -->
