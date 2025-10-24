@@ -45,7 +45,7 @@ npx supabase db push
 
 1. Go to your Supabase project dashboard
 2. Navigate to **SQL Editor**
-3. Copy the contents of `supabase/migrations/20241024000001_add_authentication.sql`
+3. Copy the contents of `supabase/migrations/20241024000001_add_authentication.sql` (in project root)
 4. Paste and run the SQL
 
 ## Step 3: Enable Email Authentication in Supabase

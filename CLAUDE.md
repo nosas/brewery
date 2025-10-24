@@ -307,11 +307,13 @@ For Vercel deployment, add these in project settings → Environment Variables.
 
 ## Documentation References
 
-- **[docs/PRD.md](./docs/PRD.md)**: Complete product requirements, user workflows, success metrics
 - **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)**: Detailed technical architecture, database schema, implementation phases
 - **[docs/USER_STORIES.md](./docs/USER_STORIES.md)**: User stories with acceptance criteria, MVP scope prioritization
 - **[docs/IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md)**: Development roadmap with phases and timelines
-- **[LOCAL_DEVELOPMENT.md](./LOCAL_DEVELOPMENT.md)**: Complete guide for local-first development setup
+- **[docs/setup/LOCAL_DEVELOPMENT.md](./docs/setup/LOCAL_DEVELOPMENT.md)**: Complete guide for local-first development setup
+- **[docs/setup/AUTHENTICATION_SETUP.md](./docs/setup/AUTHENTICATION_SETUP.md)**: Step-by-step authentication configuration
+- **[docs/setup/PRODUCTION_DEPLOYMENT.md](./docs/setup/PRODUCTION_DEPLOYMENT.md)**: Production deployment guide
+- **[docs/setup/PRODUCTION_CHECKLIST.md](./docs/setup/PRODUCTION_CHECKLIST.md)**: Pre-deployment verification checklist
 
 Read these documents when:
 - Starting development on a new feature

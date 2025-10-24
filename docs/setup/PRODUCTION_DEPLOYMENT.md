@@ -16,7 +16,8 @@ This guide walks you through deploying the Brewery app to production (Vercel + S
 #### 1.1: Create Production Supabase Project
 
 If you haven't already:
-1. Go to https://supabase.com/dashboard
+
+1. Go to <https://supabase.com/dashboard>
 2. Click "New project"
 3. Choose organization
 4. Set project name: `brewery-production` (or your choice)
@@ -97,6 +98,7 @@ npx supabase db push
 4. Save
 
 **Verify**:
+
 ```sql
 SELECT email, role
 FROM auth.users u
@@ -112,13 +114,14 @@ You should see your email with role='admin'.
 #### 2.1: Push Code to GitHub
 
 If not already done:
+
 ```bash
 git push origin main
 ```
 
 #### 2.2: Create Vercel Project
 
-1. Go to https://vercel.com/new
+1. Go to <https://vercel.com/new>
 2. Import your GitHub repository
 3. Configure project:
    - **Framework Preset**: SvelteKit
@@ -136,6 +139,7 @@ In Vercel project settings → **Environment Variables**, add:
 | `PUBLIC_SUPABASE_ANON_KEY` | `eyJ...` (your anon key) | From Step 1.2 |
 
 **IMPORTANT**:
+
 - Use production Supabase values, NOT local values
 - Do NOT add `SUPABASE_SERVICE_ROLE_KEY` to Vercel (security risk)
 
@@ -189,6 +193,7 @@ If you want to test guest access:
 **Answer**: NO - seed data is 100% safe and will NOT be deployed.
 
 **Why**:
+
 - `supabase/seed.sql` is ONLY executed during `npx supabase db reset` (local development command)
 - Production deployment methods (dashboard, `db push`) only run migration files
 - Migrations are in `supabase/migrations/*.sql`
@@ -196,6 +201,7 @@ If you want to test guest access:
 
 **Double-check**:
 After production deployment, run this query in your production database:
+
 ```sql
 SELECT COUNT(*) FROM beans;
 SELECT COUNT(*) FROM templates;
@@ -211,6 +217,7 @@ All should return `0` (unless you've created data as admin).
 After deployment, verify these items:
 
 ### Security ✅
+
 - [ ] Can only access app when authenticated
 - [ ] Guests cannot create/edit/delete data
 - [ ] Admins can do everything
@@ -218,6 +225,7 @@ After deployment, verify these items:
 - [ ] RLS policies enforced on all tables
 
 ### Functionality ✅
+
 - [ ] Can log in with admin credentials
 - [ ] Can create beans, templates, brews
 - [ ] Can upload images (compressed automatically)
@@ -226,12 +234,14 @@ After deployment, verify these items:
 - [ ] Logout works correctly
 
 ### Performance ✅
+
 - [ ] Page loads in <2 seconds on mobile 4G
 - [ ] Images load quickly (compressed to ~300KB)
 - [ ] Forms submit in <1 second
 - [ ] No console errors in browser DevTools
 
 ### Mobile ✅
+
 - [ ] Test on iOS Safari
 - [ ] Test on Chrome Android
 - [ ] Touch targets are large enough (44px minimum)
@@ -245,10 +255,12 @@ After deployment, verify these items:
 ### Adding New Users
 
 **Admins**:
+
 1. Create user in Supabase **Authentication** → **Users**
 2. Set their role to 'admin' in `user_roles` table
 
 **Guests**:
+
 1. Create user in Supabase **Authentication** → **Users**
 2. Role automatically set to 'guest' (default)
 
@@ -257,18 +269,21 @@ After deployment, verify these items:
 Supabase automatically backs up your database daily (free tier = 7 days retention).
 
 **Manual backup**:
+
 1. Go to **Database** → **Backups**
 2. Click "Backup now"
 
 ### Monitoring
 
 **Check regularly**:
+
 - Supabase dashboard for errors
 - Vercel deployment logs
 - Storage usage (Settings → Usage)
 - Database usage (Settings → Usage)
 
 **Storage warnings**:
+
 - Free tier: 1GB storage
 - With compression: ~3,300 photos capacity
 - Check usage in Supabase dashboard
@@ -281,11 +296,13 @@ Supabase automatically backs up your database daily (free tier = 7 days retentio
 If something goes wrong:
 
 ### Rollback Code (Vercel)
+
 1. Go to Vercel project → **Deployments**
 2. Find previous working deployment
 3. Click "..." → **Promote to Production**
 
 ### Rollback Database (Supabase)
+
 1. Go to **Database** → **Backups**
 2. Find backup before changes
 3. Click **Restore**
@@ -297,18 +314,23 @@ If something goes wrong:
 ## Common Issues
 
 ### Issue: "User not found" error after login
+
 **Solution**: Run the authentication migration, create user, set role to admin
 
 ### Issue: Can't see any data
+
 **Solution**: Check RLS policies are correct, verify using authenticated client
 
 ### Issue: Image upload fails
+
 **Solution**: Check storage bucket RLS policies, verify bucket name is 'brew_images'
 
 ### Issue: Infinite redirect loop
+
 **Solution**: Clear cookies, check redirect URLs in Supabase auth settings
 
 ### Issue: Build fails on Vercel
+
 **Solution**: Check build logs, ensure all dependencies in package.json, verify environment variables
 
 ---
@@ -326,6 +348,7 @@ These files/folders are automatically ignored (in `.gitignore`):
 - ❌ `.DS_Store` - macOS files
 
 **Never commit**:
+
 - Database passwords
 - Service role keys
 - Production API keys
@@ -361,8 +384,8 @@ You're ready for production when:
 
 ## Support Resources
 
-- **Supabase Docs**: https://supabase.com/docs
-- **Vercel Docs**: https://vercel.com/docs
-- **SvelteKit Docs**: https://kit.svelte.dev/docs
+- **Supabase Docs**: <https://supabase.com/docs>
+- **Vercel Docs**: <https://vercel.com/docs>
+- **SvelteKit Docs**: <https://kit.svelte.dev/docs>
 - **Local setup**: See `AUTHENTICATION_SETUP.md`
 - **Project overview**: See `CLAUDE.md`
