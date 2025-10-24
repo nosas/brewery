@@ -130,6 +130,14 @@
 					options: {
 						responsive: true,
 						maintainAspectRatio: false,
+						onClick: (event, elements) => {
+							// Navigate to brew detail when clicking a point
+							if (elements.length > 0) {
+								const index = elements[0].index;
+								const brewId = filtered[index].brewId;
+								window.location.href = `/brews/${brewId}`;
+							}
+						},
 						plugins: {
 							legend: { display: false },
 							tooltip: {
@@ -140,7 +148,9 @@
 											`Bean: ${point.beanName}`,
 											`Template: ${point.templateName}`,
 											`Grind: ${point.grind}`,
-											`Rating: ${point.rating.toFixed(2)}`
+											`Rating: ${point.rating.toFixed(2)}`,
+											'',
+											'Click to view brew details'
 										];
 									}
 								}
@@ -163,6 +173,13 @@
 								min: 0,
 								max: 5,
 								ticks: { stepSize: 0.5 }
+							}
+						},
+						// Make cursor pointer on hover
+						onHover: (event, activeElements) => {
+							const canvas = event.native?.target as HTMLCanvasElement;
+							if (canvas) {
+								canvas.style.cursor = activeElements.length > 0 ? 'pointer' : 'default';
 							}
 						}
 					}
@@ -445,7 +462,7 @@
 				</div>
 
 				<p class="text-xs text-gray-500 mt-4 text-center">
-					Showing {filteredScatterData().length} brews • Hover over points for details
+					Showing {filteredScatterData().length} brews • Click any point to view brew details
 				</p>
 			</div>
 		{/if}

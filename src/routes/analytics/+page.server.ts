@@ -318,6 +318,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 			if (isNaN(grind)) return null;
 
 			return {
+				brewId: brew.id,
 				beanId: brew.bean_id,
 				beanName: brew.beans?.name || 'Unknown',
 				templateId: brew.template_id || 'none',
