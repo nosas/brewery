@@ -14,6 +14,9 @@
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const { brew } = data;
 
+	// Check if user is admin
+	const isAdmin = $derived(data.role === 'admin');
+
 	// Save as template modal state
 	let showTemplateModal = $state(false);
 	let templateName = $state('');
@@ -379,7 +382,29 @@
 	<!-- Images Section -->
 	<div class="mt-6 bg-white rounded-lg shadow-sm border border-gray-200 p-6">
 		<h2 class="text-lg font-semibold text-gray-900 mb-4">Photos</h2>
-		<ImageUpload brewId={brew.id} images={data.images} />
+		{#if isAdmin}
+			<ImageUpload brewId={brew.id} images={data.images} />
+		{:else if data.images.length > 0}
+			<!-- Guests can only view existing images -->
+			<div class="grid grid-cols-2 gap-4">
+				{#each data.images as image}
+					<div class="relative">
+						<img
+							src={image.image_url}
+							alt={image.image_type}
+							class="w-full h-48 object-cover rounded-lg border border-gray-200"
+						/>
+						<div class="absolute top-2 right-2">
+							<span class="px-2 py-1 text-xs font-medium rounded bg-black bg-opacity-60 text-white">
+								{image.image_type === 'brew_photo' ? 'Brew' : 'Grind'}
+							</span>
+						</div>
+					</div>
+				{/each}
+			</div>
+		{:else}
+			<p class="text-sm text-gray-500 text-center py-4">No photos uploaded yet</p>
+		{/if}
 	</div>
 
 	<!-- Save as Template Button -->

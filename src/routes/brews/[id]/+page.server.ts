@@ -2,13 +2,14 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import { getUserSession } from '$lib/supabase.server';
 import type { PageServerLoad, Actions } from './$types';
 
-export const load: PageServerLoad = async ({ params, locals }) => {
-	const supabase = locals.supabase;
+export const load: PageServerLoad = async (event) => {
+	const supabase = event.locals.supabase;
+	const { role } = await getUserSession(event);
 
 	const { data: brew, error: fetchError } = await supabase
 		.from('brews')
 		.select('*, beans(id, name, origin, roast_level), templates(id, name)')
-		.eq('id', params.id)
+		.eq('id', event.params.id)
 		.single();
 
 	if (fetchError || !brew) {
@@ -19,12 +20,13 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	const { data: images } = await supabase
 		.from('brew_images')
 		.select('*')
-		.eq('brew_id', params.id)
+		.eq('brew_id', event.params.id)
 		.order('created_at', { ascending: false });
 
 	return {
 		brew: brew as any,
-		images: (images as any[]) || []
+		images: (images as any[]) || [],
+		role
 	};
 };
 

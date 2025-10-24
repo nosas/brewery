@@ -1,5 +1,21 @@
--- Seed data for local development and testing
--- This file is run after migrations when using `supabase db reset`
+-- ============================================================================
+-- SEED DATA - LOCAL DEVELOPMENT ONLY
+-- ============================================================================
+--
+-- IMPORTANT: This file is ONLY run during local development with `npx supabase db reset`
+-- It is NEVER run in production deployments
+--
+-- Production deployment methods (safe):
+-- - Supabase Dashboard SQL Editor (manual migration execution)
+-- - `npx supabase db push` (pushes migrations only, NOT seed.sql)
+-- - Supabase CLI linked project deployment
+--
+-- This file provides sample data for:
+-- - Testing the application locally
+-- - Demonstrating features to other developers
+-- - Validating analytics with realistic data
+--
+-- ============================================================================
 
 -- ============================================================================
 -- SAMPLE BEANS
