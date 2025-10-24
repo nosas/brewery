@@ -1,9 +1,11 @@
 import { error, fail } from '@sveltejs/kit';
-import { supabase } from '$lib/supabase';
+import { getUserSession } from '$lib/supabase.server';
 import type { PageServerLoad, Actions } from './$types';
 import type { Bean } from '$lib/types/database';
 
-export const load: PageServerLoad = async ({ params }) => {
+export const load: PageServerLoad = async ({ params, locals }) => {
+	const supabase = locals.supabase;
+
 	const { data: bean, error: fetchError } = await supabase
 		.from('beans')
 		.select('*')
@@ -20,8 +22,16 @@ export const load: PageServerLoad = async ({ params }) => {
 };
 
 export const actions: Actions = {
-	update: async ({ request, params }) => {
-		const formData = await request.formData();
+	update: async (event) => {
+		const { role } = await getUserSession(event);
+		const supabase = event.locals.supabase;
+
+		// Only admins can update beans
+		if (role !== 'admin') {
+			return fail(403, { error: 'Only admins can update beans' });
+		}
+
+		const formData = await event.request.formData();
 
 		const name = formData.get('name')?.toString().trim();
 		const origin = formData.get('origin')?.toString().trim() || null;
@@ -48,7 +58,7 @@ export const actions: Actions = {
 				blend_composition,
 				notes
 			})
-			.eq('id', params.id) as any);
+			.eq('id', event.params.id) as any);
 
 		if (updateError) {
 			console.error('Error updating bean:', updateError);
@@ -58,11 +68,19 @@ export const actions: Actions = {
 		return { success: true };
 	},
 
-	archive: async ({ params }) => {
+	archive: async (event) => {
+		const { role } = await getUserSession(event);
+		const supabase = event.locals.supabase;
+
+		// Only admins can archive beans
+		if (role !== 'admin') {
+			return fail(403, { error: 'Only admins can archive beans' });
+		}
+
 		const { error: updateError } = await (supabase
 			.from('beans')
 			.update({ is_archived: true })
-			.eq('id', params.id) as any);
+			.eq('id', event.params.id) as any);
 
 		if (updateError) {
 			console.error('Error archiving bean:', updateError);
@@ -72,11 +90,19 @@ export const actions: Actions = {
 		return { success: true, archived: true };
 	},
 
-	unarchive: async ({ params }) => {
+	unarchive: async (event) => {
+		const { role } = await getUserSession(event);
+		const supabase = event.locals.supabase;
+
+		// Only admins can unarchive beans
+		if (role !== 'admin') {
+			return fail(403, { error: 'Only admins can unarchive beans' });
+		}
+
 		const { error: updateError } = await (supabase
 			.from('beans')
 			.update({ is_archived: false })
-			.eq('id', params.id) as any);
+			.eq('id', event.params.id) as any);
 
 		if (updateError) {
 			console.error('Error unarchiving bean:', updateError);

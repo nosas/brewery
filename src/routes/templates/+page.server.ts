@@ -1,8 +1,9 @@
-import { supabase } from '$lib/supabase';
 import type { PageServerLoad } from './$types';
 import type { Template } from '$lib/types/database';
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ locals }) => {
+	const supabase = locals.supabase;
+
 	// Load all templates with associated bean information
 	const { data: templates, error } = await supabase
 		.from('templates')

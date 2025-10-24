@@ -1,7 +1,8 @@
-import { supabase } from '$lib/supabase';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ locals }) => {
+	const supabase = locals.supabase;
+
 	// Load recent brews for the home page
 	const { data: brews, error } = await supabase
 		.from('brews')

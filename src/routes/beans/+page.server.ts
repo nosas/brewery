@@ -1,8 +1,9 @@
-import { supabase } from '$lib/supabase';
 import type { PageServerLoad } from './$types';
 import type { Bean } from '$lib/types/database';
 
-export const load: PageServerLoad = async ({ url }) => {
+export const load: PageServerLoad = async ({ url, locals }) => {
+	const supabase = locals.supabase;
+
 	// Check if we should show archived beans
 	const showArchived = url.searchParams.get('archived') === 'true';
 

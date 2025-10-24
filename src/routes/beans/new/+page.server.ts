@@ -1,11 +1,35 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { supabase } from '$lib/supabase';
-import type { Actions } from './$types';
+import { getUserSession } from '$lib/supabase.server';
+import type { Actions, PageServerLoad } from './$types';
 import type { BeanInsert } from '$lib/types/database';
 
+// Check if user is admin before allowing access
+export const load: PageServerLoad = async (event) => {
+	const { role } = await getUserSession(event);
+
+	if (role !== 'admin') {
+		throw redirect(303, '/beans');
+	}
+
+	return {};
+};
+
 export const actions: Actions = {
-	default: async ({ request }) => {
-		const formData = await request.formData();
+	default: async (event) => {
+		const { role } = await getUserSession(event);
+		const supabase = event.locals.supabase;
+		const userId = event.locals.session?.user?.id;
+
+		// Only admins can create beans
+		if (role !== 'admin') {
+			return fail(403, { error: 'Only admins can create beans' });
+		}
+
+		if (!userId) {
+			return fail(401, { error: 'Not authenticated' });
+		}
+
+		const formData = await event.request.formData();
 
 		const name = formData.get('name')?.toString().trim();
 		const origin = formData.get('origin')?.toString().trim() || null;
@@ -38,7 +62,8 @@ export const actions: Actions = {
 			roast_date,
 			purchase_date,
 			blend_composition,
-			notes
+			notes,
+			user_id: userId
 		};
 
 		const { data: bean, error } = await (supabase

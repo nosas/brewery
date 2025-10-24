@@ -1,8 +1,9 @@
-import { supabase } from '$lib/supabase';
 import { calculateAverageRating, calculateBrewRatio } from '$lib/utils';
 import type { PageServerLoad, Actions } from './$types';
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ locals }) => {
+	const supabase = locals.supabase;
+
 	// Load all completed brews with relationships
 	const { data: brews, error } = await supabase
 		.from('brews')
@@ -361,7 +362,9 @@ export const load: PageServerLoad = async () => {
 };
 
 export const actions: Actions = {
-	exportCSV: async () => {
+	exportCSV: async ({ locals }) => {
+		const supabase = locals.supabase;
+
 		// Load all brews for export
 		const { data: brews } = await supabase
 			.from('brews')

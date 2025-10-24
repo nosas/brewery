@@ -1,8 +1,9 @@
-import { supabase } from '$lib/supabase';
 import { calculateAverageRating } from '$lib/utils';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ url }) => {
+export const load: PageServerLoad = async ({ url, locals }) => {
+	const supabase = locals.supabase;
+
 	// Get filter parameters from URL
 	const searchQuery = url.searchParams.get('q') || null;
 	const beanIds = url.searchParams.get('beans')?.split(',').filter(Boolean) || [];

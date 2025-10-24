@@ -1,9 +1,17 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { supabase } from '$lib/supabase';
+import { getUserSession } from '$lib/supabase.server';
 import type { Actions, PageServerLoad } from './$types';
 import type { Bean, TemplateInsert } from '$lib/types/database';
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async (event) => {
+	const { role } = await getUserSession(event);
+	const supabase = event.locals.supabase;
+
+	// Only admins can create templates
+	if (role !== 'admin') {
+		throw redirect(303, '/templates');
+	}
+
 	// Load beans for the dropdown
 	const { data: beans, error } = await supabase
 		.from('beans')
@@ -24,8 +32,21 @@ export const load: PageServerLoad = async () => {
 };
 
 export const actions: Actions = {
-	default: async ({ request }) => {
-		const formData = await request.formData();
+	default: async (event) => {
+		const { role } = await getUserSession(event);
+		const supabase = event.locals.supabase;
+		const userId = event.locals.session?.user?.id;
+
+		// Only admins can create templates
+		if (role !== 'admin') {
+			return fail(403, { error: 'Only admins can create templates' });
+		}
+
+		if (!userId) {
+			return fail(401, { error: 'Not authenticated' });
+		}
+
+		const formData = await event.request.formData();
 
 		const name = formData.get('name')?.toString().trim();
 		const bean_id = formData.get('bean_id')?.toString() || null;
@@ -62,7 +83,8 @@ export const actions: Actions = {
 			coffee_weight_grams: coffeeWeight,
 			water_weight_grams: waterWeight,
 			bloom_time_seconds: bloomTime,
-			notes
+			notes,
+			user_id: userId
 		};
 
 		const { data: template, error } = await (supabase

@@ -1,10 +1,12 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { supabase } from '$lib/supabase';
+import { getUserSession } from '$lib/supabase.server';
 import type { PageServerLoad, Actions } from './$types';
 
-export const load: PageServerLoad = async ({ params }) => {
+export const load: PageServerLoad = async ({ params, locals }) => {
+	const supabase = locals.supabase;
+
 	// Load template with bean info
-	const { data: template, error: fetchError } = await supabase
+	const { data: template, error: fetchError} = await supabase
 		.from('templates')
 		.select('*, beans(id, name, origin, roast_level)')
 		.eq('id', params.id)
@@ -28,8 +30,16 @@ export const load: PageServerLoad = async ({ params }) => {
 };
 
 export const actions: Actions = {
-	update: async ({ request, params }) => {
-		const formData = await request.formData();
+	update: async (event) => {
+		const { role } = await getUserSession(event);
+		const supabase = event.locals.supabase;
+
+		// Only admins can update templates
+		if (role !== 'admin') {
+			return fail(403, { error: 'Only admins can update templates' });
+		}
+
+		const formData = await event.request.formData();
 
 		const name = formData.get('name')?.toString().trim();
 		const bean_id = formData.get('bean_id')?.toString() || null;
@@ -56,7 +66,7 @@ export const actions: Actions = {
 		const { error: updateError } = await (supabase
 			.from('templates')
 			.update(updateData)
-			.eq('id', params.id) as any);
+			.eq('id', event.params.id) as any);
 
 		if (updateError) {
 			console.error('Error updating template:', updateError);
@@ -66,11 +76,19 @@ export const actions: Actions = {
 		return { success: true };
 	},
 
-	delete: async ({ params }) => {
+	delete: async (event) => {
+		const { role } = await getUserSession(event);
+		const supabase = event.locals.supabase;
+
+		// Only admins can delete templates
+		if (role !== 'admin') {
+			return fail(403, { error: 'Only admins can delete templates' });
+		}
+
 		const { error: deleteError } = await (supabase
 			.from('templates')
 			.delete()
-			.eq('id', params.id) as any);
+			.eq('id', event.params.id) as any);
 
 		if (deleteError) {
 			console.error('Error deleting template:', deleteError);

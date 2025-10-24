@@ -1,9 +1,17 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { supabase } from '$lib/supabase';
+import { getUserSession } from '$lib/supabase.server';
 import type { Actions, PageServerLoad } from './$types';
 import type { Bean, BrewInsert } from '$lib/types/database';
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async (event) => {
+	const { role } = await getUserSession(event);
+	const supabase = event.locals.supabase;
+
+	// Only admins can create brews
+	if (role !== 'admin') {
+		throw redirect(303, '/');
+	}
+
 	// Load beans and templates for dropdowns
 	const [beansResult, templatesResult] = await Promise.all([
 		supabase.from('beans').select('id, name').eq('is_archived', false).order('name'),
@@ -25,8 +33,21 @@ export const load: PageServerLoad = async () => {
 };
 
 export const actions: Actions = {
-	default: async ({ request }) => {
-		const formData = await request.formData();
+	default: async (event) => {
+		const { role } = await getUserSession(event);
+		const supabase = event.locals.supabase;
+		const userId = event.locals.session?.user?.id;
+
+		// Only admins can create brews
+		if (role !== 'admin') {
+			return fail(403, { error: 'Only admins can create brews' });
+		}
+
+		if (!userId) {
+			return fail(401, { error: 'Not authenticated' });
+		}
+
+		const formData = await event.request.formData();
 
 		const bean_id = formData.get('bean_id')?.toString();
 		const template_id = formData.get('template_id')?.toString() || null;
@@ -99,7 +120,8 @@ export const actions: Actions = {
 			is_experiment,
 			experiment_name,
 			experiment_variables,
-			is_draft: true // Always save as draft initially
+			is_draft: true, // Always save as draft initially
+			user_id: userId
 		};
 
 		const { data: brew, error } = await (supabase

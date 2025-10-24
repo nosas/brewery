@@ -1,8 +1,10 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { supabase } from '$lib/supabase';
+import { getUserSession } from '$lib/supabase.server';
 import type { PageServerLoad, Actions } from './$types';
 
-export const load: PageServerLoad = async ({ params }) => {
+export const load: PageServerLoad = async ({ params, locals }) => {
+	const supabase = locals.supabase;
+
 	const { data: brew, error: fetchError } = await supabase
 		.from('brews')
 		.select('*, beans(id, name, origin, roast_level), templates(id, name)')
@@ -27,8 +29,16 @@ export const load: PageServerLoad = async ({ params }) => {
 };
 
 export const actions: Actions = {
-	update: async ({ request, params }) => {
-		const formData = await request.formData();
+	update: async (event) => {
+		const { role } = await getUserSession(event);
+		const supabase = event.locals.supabase;
+
+		// Only admins can update brews
+		if (role !== 'admin') {
+			return fail(403, { error: 'Only admins can update brews' });
+		}
+
+		const formData = await event.request.formData();
 
 		const grind_setting = formData.get('grind_setting')?.toString().trim();
 		const coffee_weight_grams = formData.get('coffee_weight_grams')?.toString();
@@ -73,7 +83,7 @@ export const actions: Actions = {
 		const { error: updateError } = await (supabase
 			.from('brews')
 			.update(updateData)
-			.eq('id', params.id) as any);
+			.eq('id', event.params.id) as any);
 
 		if (updateError) {
 			console.error('Error updating brew:', updateError);
@@ -85,12 +95,20 @@ export const actions: Actions = {
 		return { success: true };
 	},
 
-	complete: async ({ params }) => {
+	complete: async (event) => {
+		const { role } = await getUserSession(event);
+		const supabase = event.locals.supabase;
+
+		// Only admins can complete brews
+		if (role !== 'admin') {
+			return fail(403, { error: 'Only admins can complete brews' });
+		}
+
 		// Mark brew as complete (remove draft status)
 		const { error: updateError } = await (supabase
 			.from('brews')
 			.update({ is_draft: false })
-			.eq('id', params.id) as any);
+			.eq('id', event.params.id) as any);
 
 		if (updateError) {
 			console.error('Error completing brew:', updateError);
@@ -103,12 +121,20 @@ export const actions: Actions = {
 		throw redirect(303, '/');
 	},
 
-	markDraft: async ({ params }) => {
+	markDraft: async (event) => {
+		const { role } = await getUserSession(event);
+		const supabase = event.locals.supabase;
+
+		// Only admins can mark brews as draft
+		if (role !== 'admin') {
+			return fail(403, { error: 'Only admins can mark brews as draft' });
+		}
+
 		// Mark brew back as draft
 		const { error: updateError } = await (supabase
 			.from('brews')
 			.update({ is_draft: true })
-			.eq('id', params.id) as any);
+			.eq('id', event.params.id) as any);
 
 		if (updateError) {
 			console.error('Error marking as draft:', updateError);
@@ -120,8 +146,17 @@ export const actions: Actions = {
 		return { success: true };
 	},
 
-	saveAsTemplate: async ({ request, params }) => {
-		const formData = await request.formData();
+	saveAsTemplate: async (event) => {
+		const { role } = await getUserSession(event);
+		const supabase = event.locals.supabase;
+		const userId = event.locals.session?.user?.id;
+
+		// Only admins can save templates
+		if (role !== 'admin') {
+			return fail(403, { error: 'Only admins can save templates' });
+		}
+
+		const formData = await event.request.formData();
 		const templateName = formData.get('template_name')?.toString().trim();
 
 		if (!templateName) {
@@ -132,7 +167,7 @@ export const actions: Actions = {
 		const { data: brew } = await supabase
 			.from('brews')
 			.select('*')
-			.eq('id', params.id)
+			.eq('id', event.params.id)
 			.single();
 
 		if (!brew) {
@@ -149,7 +184,8 @@ export const actions: Actions = {
 				coffee_weight_grams: brew.coffee_weight_grams,
 				water_weight_grams: brew.water_weight_grams,
 				bloom_time_seconds: brew.bloom_time_seconds,
-				notes: brew.notes
+				notes: brew.notes,
+				user_id: userId
 			}) as any);
 
 		if (insertError) {
@@ -160,8 +196,17 @@ export const actions: Actions = {
 		return { success: true, templateCreated: true };
 	},
 
-	uploadImage: async ({ request, params }) => {
-		const formData = await request.formData();
+	uploadImage: async (event) => {
+		const { role } = await getUserSession(event);
+		const supabase = event.locals.supabase;
+		const userId = event.locals.session?.user?.id;
+
+		// Only admins can upload images
+		if (role !== 'admin') {
+			return fail(403, { error: 'Only admins can upload images' });
+		}
+
+		const formData = await event.request.formData();
 		const imageFile = formData.get('image') as File;
 		const imageType = formData.get('image_type')?.toString() as 'brew_photo' | 'grind_photo';
 
@@ -169,7 +214,7 @@ export const actions: Actions = {
 			hasFile: !!imageFile,
 			fileSize: imageFile?.size,
 			imageType,
-			brewId: params.id
+			brewId: event.params.id
 		});
 
 		if (!imageFile || imageFile.size === 0) {
@@ -183,10 +228,10 @@ export const actions: Actions = {
 
 		// Generate unique filename
 		const fileExt = imageFile.name.split('.').pop();
-		const fileName = `${params.id}/${Date.now()}.${fileExt}`;
+		const fileName = `${event.params.id}/${Date.now()}.${fileExt}`;
 
 		// Upload to Supabase Storage
-		const { data: uploadData, error: uploadError } = await supabase.storage
+		const { data: uploadData, error: uploadError} = await supabase.storage
 			.from('brew_images')
 			.upload(fileName, imageFile, {
 				cacheControl: '3600',
@@ -207,9 +252,10 @@ export const actions: Actions = {
 		const { error: insertError } = await (supabase
 			.from('brew_images')
 			.insert({
-				brew_id: params.id,
+				brew_id: event.params.id,
 				image_url: publicUrl,
-				image_type: imageType
+				image_type: imageType,
+				user_id: userId
 			}) as any);
 
 		if (insertError) {
@@ -222,8 +268,16 @@ export const actions: Actions = {
 		return { success: true, imageUploaded: true };
 	},
 
-	deleteImage: async ({ request }) => {
-		const formData = await request.formData();
+	deleteImage: async (event) => {
+		const { role } = await getUserSession(event);
+		const supabase = event.locals.supabase;
+
+		// Only admins can delete images
+		if (role !== 'admin') {
+			return fail(403, { error: 'Only admins can delete images' });
+		}
+
+		const formData = await event.request.formData();
 		const imageId = formData.get('image_id')?.toString();
 
 		if (!imageId) {
