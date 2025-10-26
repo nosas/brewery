@@ -309,9 +309,9 @@ export const actions: Actions = {
       return fail(400, { error: 'Please select an image' });
     }
 
-    // Validate file size (1MB max after compression)
-    if (imageFile.size > 1 * 1024 * 1024) {
-      return fail(400, { error: 'Image must be smaller than 1MB (compression should handle this automatically)' });
+    // Validate file size (5MB max after compression)
+    if (imageFile.size > 5 * 1024 * 1024) {
+      return fail(400, { error: 'Image must be smaller than 5MB (compression should handle this automatically)' });
     }
 
     // Generate unique filename
