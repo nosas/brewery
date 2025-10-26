@@ -6,23 +6,23 @@ export const supabase = createBrowserClient(PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE
 
 // Helper to get current user role
 export const getUserRole = async () => {
-	const {
-		data: { user }
-	} = await supabase.auth.getUser();
+  const {
+    data: { user }
+  } = await supabase.auth.getUser();
 
-	if (!user) return null;
+  if (!user) return null;
 
-	const { data } = await supabase
-		.from('user_roles')
-		.select('role')
-		.eq('user_id', user.id)
-		.single();
+  const { data } = await supabase
+    .from('user_roles')
+    .select('role')
+    .eq('user_id', user.id)
+    .single();
 
-	return data?.role || null;
+  return data?.role || null;
 };
 
 // Helper to check if user is admin
 export const isAdmin = async () => {
-	const role = await getUserRole();
-	return role === 'admin';
+  const role = await getUserRole();
+  return role === 'admin';
 };

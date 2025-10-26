@@ -8,17 +8,17 @@
  */
 
 export interface CompressionOptions {
-	maxWidth?: number;
-	maxHeight?: number;
-	quality?: number;
-	outputFormat?: 'webp' | 'jpeg' | 'png';
+  maxWidth?: number;
+  maxHeight?: number;
+  quality?: number;
+  outputFormat?: 'webp' | 'jpeg' | 'png';
 }
 
 const DEFAULT_OPTIONS: Required<CompressionOptions> = {
-	maxWidth: 1920,
-	maxHeight: 1080,
-	quality: 0.9,
-	outputFormat: 'webp'
+  maxWidth: 1920,
+  maxHeight: 1080,
+  quality: 0.9,
+  outputFormat: 'webp'
 };
 
 /**
@@ -28,126 +28,126 @@ const DEFAULT_OPTIONS: Required<CompressionOptions> = {
  * @returns Promise resolving to the compressed file
  */
 export async function compressImage(
-	file: File,
-	options: CompressionOptions = {}
+  file: File,
+  options: CompressionOptions = {}
 ): Promise<File> {
-	const opts = { ...DEFAULT_OPTIONS, ...options };
+  const opts = { ...DEFAULT_OPTIONS, ...options };
 
-	return new Promise((resolve, reject) => {
-		// Validate file type
-		if (!file.type.startsWith('image/')) {
-			reject(new Error('File must be an image'));
-			return;
-		}
+  return new Promise((resolve, reject) => {
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      reject(new Error('File must be an image'));
+      return;
+    }
 
-		const img = new Image();
-		const canvas = document.createElement('canvas');
-		const ctx = canvas.getContext('2d');
+    const img = new Image();
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
 
-		if (!ctx) {
-			reject(new Error('Canvas context not available'));
-			return;
-		}
+    if (!ctx) {
+      reject(new Error('Canvas context not available'));
+      return;
+    }
 
-		img.onload = () => {
-			let { width, height } = img;
+    img.onload = () => {
+      let { width, height } = img;
 
-			// Calculate new dimensions maintaining aspect ratio
-			if (width > opts.maxWidth) {
-				height = (height * opts.maxWidth) / width;
-				width = opts.maxWidth;
-			}
-			if (height > opts.maxHeight) {
-				width = (width * opts.maxHeight) / height;
-				height = opts.maxHeight;
-			}
+      // Calculate new dimensions maintaining aspect ratio
+      if (width > opts.maxWidth) {
+        height = (height * opts.maxWidth) / width;
+        width = opts.maxWidth;
+      }
+      if (height > opts.maxHeight) {
+        width = (width * opts.maxHeight) / height;
+        height = opts.maxHeight;
+      }
 
-			// Set canvas size
-			canvas.width = width;
-			canvas.height = height;
+      // Set canvas size
+      canvas.width = width;
+      canvas.height = height;
 
-			// Draw resized image
-			ctx.drawImage(img, 0, 0, width, height);
+      // Draw resized image
+      ctx.drawImage(img, 0, 0, width, height);
 
-			// Convert to blob
-			const mimeType = `image/${opts.outputFormat}`;
-			canvas.toBlob(
-				(blob) => {
-					if (!blob) {
-						reject(new Error('Compression failed - no blob created'));
-						return;
-					}
+      // Convert to blob
+      const mimeType = `image/${opts.outputFormat}`;
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            reject(new Error('Compression failed - no blob created'));
+            return;
+          }
 
-					// Create new file with compressed data
-					const compressedFile = new File(
-						[blob],
-						file.name.replace(/\.\w+$/, `.${opts.outputFormat}`),
-						{
-							type: mimeType,
-							lastModified: Date.now()
-						}
-					);
+          // Create new file with compressed data
+          const compressedFile = new File(
+            [blob],
+            file.name.replace(/\.\w+$/, `.${opts.outputFormat}`),
+            {
+              type: mimeType,
+              lastModified: Date.now()
+            }
+          );
 
-					// Clean up
-					URL.revokeObjectURL(img.src);
+          // Clean up
+          URL.revokeObjectURL(img.src);
 
-					resolve(compressedFile);
-				},
-				mimeType,
-				opts.quality
-			);
-		};
+          resolve(compressedFile);
+        },
+        mimeType,
+        opts.quality
+      );
+    };
 
-		img.onerror = () => {
-			URL.revokeObjectURL(img.src);
-			reject(new Error('Failed to load image'));
-		};
+    img.onerror = () => {
+      URL.revokeObjectURL(img.src);
+      reject(new Error('Failed to load image'));
+    };
 
-		// Load image
-		img.src = URL.createObjectURL(file);
-	});
+    // Load image
+    img.src = URL.createObjectURL(file);
+  });
 }
 
 /**
  * Get file size in human-readable format
  */
 export function formatFileSize(bytes: number): string {
-	if (bytes === 0) return '0 Bytes';
+  if (bytes === 0) return '0 Bytes';
 
-	const k = 1024;
-	const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-	const i = Math.floor(Math.log(bytes) / Math.log(k));
+  const k = 1024;
+  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
 
-	return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
+  return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
 }
 
 /**
  * Calculate compression ratio
  */
 export function getCompressionRatio(originalSize: number, compressedSize: number): number {
-	return Math.round(((originalSize - compressedSize) / originalSize) * 100);
+  return Math.round(((originalSize - compressedSize) / originalSize) * 100);
 }
 
 /**
  * Validate image file
  */
 export function validateImageFile(file: File, maxSizeMB: number = 10): string | null {
-	// Check file type
-	if (!file.type.startsWith('image/')) {
-		return 'File must be an image';
-	}
+  // Check file type
+  if (!file.type.startsWith('image/')) {
+    return 'File must be an image';
+  }
 
-	// Check file size (before compression)
-	const maxBytes = maxSizeMB * 1024 * 1024;
-	if (file.size > maxBytes) {
-		return `Image must be smaller than ${maxSizeMB}MB`;
-	}
+  // Check file size (before compression)
+  const maxBytes = maxSizeMB * 1024 * 1024;
+  if (file.size > maxBytes) {
+    return `Image must be smaller than ${maxSizeMB}MB`;
+  }
 
-	// Check supported formats
-	const supportedFormats = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
-	if (!supportedFormats.includes(file.type.toLowerCase())) {
-		return 'Unsupported image format. Please use JPG, PNG, or WebP';
-	}
+  // Check supported formats
+  const supportedFormats = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
+  if (!supportedFormats.includes(file.type.toLowerCase())) {
+    return 'Unsupported image format. Please use JPG, PNG, or WebP';
+  }
 
-	return null;
+  return null;
 }

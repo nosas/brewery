@@ -5,183 +5,183 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export interface Database {
-	public: {
-		Tables: {
-			beans: {
-				Row: {
-					id: string;
-					name: string;
-					origin: string | null;
-					roast_level: 'light' | 'medium' | 'dark' | null;
-					roaster: string | null;
-					roast_date: string | null;
-					purchase_date: string | null;
-					blend_composition: string | null;
-					notes: string | null;
-					is_archived: boolean;
-					created_at: string;
-				};
-				Insert: {
-					id?: string;
-					name: string;
-					origin?: string | null;
-					roast_level?: 'light' | 'medium' | 'dark' | null;
-					roaster?: string | null;
-					roast_date?: string | null;
-					purchase_date?: string | null;
-					blend_composition?: string | null;
-					notes?: string | null;
-					is_archived?: boolean;
-					created_at?: string;
-				};
-				Update: {
-					id?: string;
-					name?: string;
-					origin?: string | null;
-					roast_level?: 'light' | 'medium' | 'dark' | null;
-					roaster?: string | null;
-					roast_date?: string | null;
-					purchase_date?: string | null;
-					blend_composition?: string | null;
-					notes?: string | null;
-					is_archived?: boolean;
-					created_at?: string;
-				};
-			};
-			templates: {
-				Row: {
-					id: string;
-					name: string;
-					bean_id: string | null;
-					grind_setting: string | null;
-					coffee_weight_grams: number | null;
-					water_weight_grams: number | null;
-					bloom_time_seconds: number | null;
-					notes: string | null;
-					created_at: string;
-					updated_at: string;
-				};
-				Insert: {
-					id?: string;
-					name: string;
-					bean_id?: string | null;
-					grind_setting?: string | null;
-					coffee_weight_grams?: number | null;
-					water_weight_grams?: number | null;
-					bloom_time_seconds?: number | null;
-					notes?: string | null;
-					created_at?: string;
-					updated_at?: string;
-				};
-				Update: {
-					id?: string;
-					name?: string;
-					bean_id?: string | null;
-					grind_setting?: string | null;
-					coffee_weight_grams?: number | null;
-					water_weight_grams?: number | null;
-					bloom_time_seconds?: number | null;
-					notes?: string | null;
-					created_at?: string;
-					updated_at?: string;
-				};
-			};
-			brews: {
-				Row: {
-					id: string;
-					bean_id: string;
-					template_id: string | null;
-					brew_date: string;
-					is_draft: boolean;
-					grind_setting: string;
-					coffee_weight_grams: number;
-					water_weight_grams: number;
-					total_brew_time_seconds: number | null;
-					bloom_time_seconds: number | null;
-					rating_sweetness: number | null;
-					rating_acidity: number | null;
-					rating_body: number | null;
-					rating_aftertaste: number | null;
-					notes: string | null;
-					blend_details: string | null;
-					is_experiment: boolean;
-					experiment_name: string | null;
-					experiment_variables: string | null;
-					created_at: string;
-					updated_at: string;
-				};
-				Insert: {
-					id?: string;
-					bean_id: string;
-					template_id?: string | null;
-					brew_date?: string;
-					is_draft?: boolean;
-					grind_setting: string;
-					coffee_weight_grams: number;
-					water_weight_grams: number;
-					total_brew_time_seconds?: number | null;
-					bloom_time_seconds?: number | null;
-					rating_sweetness?: number | null;
-					rating_acidity?: number | null;
-					rating_body?: number | null;
-					rating_aftertaste?: number | null;
-					notes?: string | null;
-					blend_details?: string | null;
-					is_experiment?: boolean;
-					experiment_name?: string | null;
-					experiment_variables?: string | null;
-					created_at?: string;
-					updated_at?: string;
-				};
-				Update: {
-					id?: string;
-					bean_id?: string;
-					template_id?: string | null;
-					brew_date?: string;
-					is_draft?: boolean;
-					grind_setting?: string;
-					coffee_weight_grams?: number;
-					water_weight_grams?: number;
-					total_brew_time_seconds?: number | null;
-					bloom_time_seconds?: number | null;
-					rating_sweetness?: number | null;
-					rating_acidity?: number | null;
-					rating_body?: number | null;
-					rating_aftertaste?: number | null;
-					notes?: string | null;
-					blend_details?: string | null;
-					is_experiment?: boolean;
-					experiment_name?: string | null;
-					experiment_variables?: string | null;
-					created_at?: string;
-					updated_at?: string;
-				};
-			};
-			brew_images: {
-				Row: {
-					id: string;
-					brew_id: string;
-					image_url: string;
-					image_type: 'brew_photo' | 'grind_photo' | null;
-					created_at: string;
-				};
-				Insert: {
-					id?: string;
-					brew_id: string;
-					image_url: string;
-					image_type?: 'brew_photo' | 'grind_photo' | null;
-					created_at?: string;
-				};
-				Update: {
-					id?: string;
-					brew_id?: string;
-					image_url?: string;
-					image_type?: 'brew_photo' | 'grind_photo' | null;
-					created_at?: string;
-				};
-			};
-		};
-	};
+  public: {
+    Tables: {
+      beans: {
+        Row: {
+          id: string;
+          name: string;
+          origin: string | null;
+          roast_level: 'light' | 'medium' | 'dark' | null;
+          roaster: string | null;
+          roast_date: string | null;
+          purchase_date: string | null;
+          blend_composition: string | null;
+          notes: string | null;
+          is_archived: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          origin?: string | null;
+          roast_level?: 'light' | 'medium' | 'dark' | null;
+          roaster?: string | null;
+          roast_date?: string | null;
+          purchase_date?: string | null;
+          blend_composition?: string | null;
+          notes?: string | null;
+          is_archived?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          origin?: string | null;
+          roast_level?: 'light' | 'medium' | 'dark' | null;
+          roaster?: string | null;
+          roast_date?: string | null;
+          purchase_date?: string | null;
+          blend_composition?: string | null;
+          notes?: string | null;
+          is_archived?: boolean;
+          created_at?: string;
+        };
+      };
+      templates: {
+        Row: {
+          id: string;
+          name: string;
+          bean_id: string | null;
+          grind_setting: string | null;
+          coffee_weight_grams: number | null;
+          water_weight_grams: number | null;
+          bloom_time_seconds: number | null;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          bean_id?: string | null;
+          grind_setting?: string | null;
+          coffee_weight_grams?: number | null;
+          water_weight_grams?: number | null;
+          bloom_time_seconds?: number | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          bean_id?: string | null;
+          grind_setting?: string | null;
+          coffee_weight_grams?: number | null;
+          water_weight_grams?: number | null;
+          bloom_time_seconds?: number | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
+      brews: {
+        Row: {
+          id: string;
+          bean_id: string;
+          template_id: string | null;
+          brew_date: string;
+          is_draft: boolean;
+          grind_setting: string;
+          coffee_weight_grams: number;
+          water_weight_grams: number;
+          total_brew_time_seconds: number | null;
+          bloom_time_seconds: number | null;
+          rating_sweetness: number | null;
+          rating_acidity: number | null;
+          rating_body: number | null;
+          rating_aftertaste: number | null;
+          notes: string | null;
+          blend_details: string | null;
+          is_experiment: boolean;
+          experiment_name: string | null;
+          experiment_variables: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          bean_id: string;
+          template_id?: string | null;
+          brew_date?: string;
+          is_draft?: boolean;
+          grind_setting: string;
+          coffee_weight_grams: number;
+          water_weight_grams: number;
+          total_brew_time_seconds?: number | null;
+          bloom_time_seconds?: number | null;
+          rating_sweetness?: number | null;
+          rating_acidity?: number | null;
+          rating_body?: number | null;
+          rating_aftertaste?: number | null;
+          notes?: string | null;
+          blend_details?: string | null;
+          is_experiment?: boolean;
+          experiment_name?: string | null;
+          experiment_variables?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          bean_id?: string;
+          template_id?: string | null;
+          brew_date?: string;
+          is_draft?: boolean;
+          grind_setting?: string;
+          coffee_weight_grams?: number;
+          water_weight_grams?: number;
+          total_brew_time_seconds?: number | null;
+          bloom_time_seconds?: number | null;
+          rating_sweetness?: number | null;
+          rating_acidity?: number | null;
+          rating_body?: number | null;
+          rating_aftertaste?: number | null;
+          notes?: string | null;
+          blend_details?: string | null;
+          is_experiment?: boolean;
+          experiment_name?: string | null;
+          experiment_variables?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
+      brew_images: {
+        Row: {
+          id: string;
+          brew_id: string;
+          image_url: string;
+          image_type: 'brew_photo' | 'grind_photo' | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          brew_id: string;
+          image_url: string;
+          image_type?: 'brew_photo' | 'grind_photo' | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          brew_id?: string;
+          image_url?: string;
+          image_type?: 'brew_photo' | 'grind_photo' | null;
+          created_at?: string;
+        };
+      };
+    };
+  };
 }
 
 // Utility types for working with database entities
@@ -203,11 +203,11 @@ export type BrewImageUpdate = Database['public']['Tables']['brew_images']['Updat
 
 // Extended types for queries with joins
 export type BrewWithRelations = Brew & {
-	beans: Bean;
-	templates: Template | null;
-	brew_images: BrewImage[];
+  beans: Bean;
+  templates: Template | null;
+  brew_images: BrewImage[];
 };
 
 export type TemplateWithBean = Template & {
-	beans: Bean | null;
+  beans: Bean | null;
 };
