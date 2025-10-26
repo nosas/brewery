@@ -65,14 +65,6 @@
 				</div>
 				<div class="flex items-center gap-4">
 					<a
-						href="/"
-						class="text-sm font-medium transition-colors {isActive('/') && !isActive('/brews')
-							? 'text-blue-600'
-							: 'text-gray-600 hover:text-gray-900'}"
-					>
-						Home
-					</a>
-					<a
 						href="/beans"
 						class="text-sm font-medium transition-colors {isActive('/beans')
 							? 'text-blue-600'
@@ -97,14 +89,6 @@
 						Analytics
 					</a>
 
-					{#if isAdmin}
-						<a
-							href="/brews/new"
-							class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
-						>
-							New Brew
-						</a>
-					{/if}
 
 					{#if user}
 						<form method="POST" action="/logout" class="inline">

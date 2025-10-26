@@ -15,15 +15,7 @@
 <div class="container mx-auto px-4 py-6 max-w-4xl">
 	<!-- Header -->
 	<div class="mb-8">
-		<div class="flex items-center justify-between mb-2">
-			<h1 class="text-3xl font-bold text-gray-900">Brewery</h1>
-			<a
-				href="/brews/new"
-				class="btn-touch bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
-			>
-				New Brew
-			</a>
-		</div>
+		<h1 class="text-3xl font-bold text-gray-900 mb-2">Brewery</h1>
 		<p class="text-gray-600">Your coffee logging companion</p>
 	</div>
 
@@ -84,13 +76,6 @@
 				<p class="text-sm text-gray-600">Save and reuse successful brew recipes</p>
 			</a>
 
-			<div
-				class="bg-gray-50 p-6 rounded-lg border border-gray-200 opacity-60 cursor-not-allowed"
-			>
-				<div class="text-3xl mb-3">✨</div>
-				<h2 class="text-lg font-semibold text-gray-500 mb-2">New Brew (Coming Soon)</h2>
-				<p class="text-sm text-gray-500">Log your pourover parameters and ratings</p>
-			</div>
 
 			<a
 				href="/analytics"
