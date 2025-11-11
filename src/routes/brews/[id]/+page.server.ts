@@ -8,7 +8,7 @@ export const load: PageServerLoad = async (event) => {
 
   const { data: brew, error: fetchError } = await supabase
     .from('brews')
-    .select('*, beans(id, name, origin, roast_level), templates(id, name)')
+    .select('*, beans(id, name, origin, roast_level), templates(id, name), experimental_fields(field_name)')
     .eq('id', event.params.id)
     .single();
 
@@ -96,6 +96,39 @@ export const actions: Actions = {
       });
     }
 
+    // Update experimental fields
+    if (is_experiment) {
+      const experimental_fields = formData.getAll('experimental_fields');
+
+      // Delete existing experimental fields
+      await supabase
+        .from('experimental_fields')
+        .delete()
+        .eq('brew_id', event.params.id);
+
+      // Insert new experimental fields
+      if (experimental_fields.length > 0) {
+        const experimentalFieldsData = experimental_fields.map(field => ({
+          brew_id: event.params.id,
+          field_name: field.toString()
+        }));
+
+        const { error: fieldsError } = await supabase
+          .from('experimental_fields')
+          .insert(experimentalFieldsData);
+
+        if (fieldsError) {
+          console.error('Error saving experimental fields:', fieldsError);
+        }
+      }
+    } else {
+      // If not an experiment anymore, delete all experimental fields
+      await supabase
+        .from('experimental_fields')
+        .delete()
+        .eq('brew_id', event.params.id);
+    }
+
     throw redirect(303, `/brews/${event.params.id}`);
   },
 
@@ -164,6 +197,39 @@ export const actions: Actions = {
       return fail(500, {
         error: 'Failed to complete brew. Please try again.'
       });
+    }
+
+    // Update experimental fields
+    if (is_experiment) {
+      const experimental_fields = formData.getAll('experimental_fields');
+
+      // Delete existing experimental fields
+      await supabase
+        .from('experimental_fields')
+        .delete()
+        .eq('brew_id', event.params.id);
+
+      // Insert new experimental fields
+      if (experimental_fields.length > 0) {
+        const experimentalFieldsData = experimental_fields.map(field => ({
+          brew_id: event.params.id,
+          field_name: field.toString()
+        }));
+
+        const { error: fieldsError } = await supabase
+          .from('experimental_fields')
+          .insert(experimentalFieldsData);
+
+        if (fieldsError) {
+          console.error('Error saving experimental fields:', fieldsError);
+        }
+      }
+    } else {
+      // If not an experiment anymore, delete all experimental fields
+      await supabase
+        .from('experimental_fields')
+        .delete()
+        .eq('brew_id', event.params.id);
     }
 
     // Redirect to home
@@ -235,6 +301,39 @@ export const actions: Actions = {
       return fail(500, {
         error: 'Failed to mark as draft. Please try again.'
       });
+    }
+
+    // Update experimental fields
+    if (is_experiment) {
+      const experimental_fields = formData.getAll('experimental_fields');
+
+      // Delete existing experimental fields
+      await supabase
+        .from('experimental_fields')
+        .delete()
+        .eq('brew_id', event.params.id);
+
+      // Insert new experimental fields
+      if (experimental_fields.length > 0) {
+        const experimentalFieldsData = experimental_fields.map(field => ({
+          brew_id: event.params.id,
+          field_name: field.toString()
+        }));
+
+        const { error: fieldsError } = await supabase
+          .from('experimental_fields')
+          .insert(experimentalFieldsData);
+
+        if (fieldsError) {
+          console.error('Error saving experimental fields:', fieldsError);
+        }
+      }
+    } else {
+      // If not an experiment anymore, delete all experimental fields
+      await supabase
+        .from('experimental_fields')
+        .delete()
+        .eq('brew_id', event.params.id);
     }
 
     throw redirect(303, `/brews/${event.params.id}`);

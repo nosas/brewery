@@ -284,11 +284,13 @@
                   value="grind_setting"
                   checked={experimentalFields.has('grind_setting')}
                   onchange={() => {
-                    if (experimentalFields.has('grind_setting')) {
-                      experimentalFields.delete('grind_setting');
+                    const newSet = new Set(experimentalFields);
+                    if (newSet.has('grind_setting')) {
+                      newSet.delete('grind_setting');
                     } else {
-                      experimentalFields.add('grind_setting');
+                      newSet.add('grind_setting');
                     }
+                    experimentalFields = newSet;
                   }}
                   class="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
                 />
@@ -301,11 +303,13 @@
                   value="coffee_weight_grams"
                   checked={experimentalFields.has('coffee_weight_grams')}
                   onchange={() => {
-                    if (experimentalFields.has('coffee_weight_grams')) {
-                      experimentalFields.delete('coffee_weight_grams');
+                    const newSet = new Set(experimentalFields);
+                    if (newSet.has('coffee_weight_grams')) {
+                      newSet.delete('coffee_weight_grams');
                     } else {
-                      experimentalFields.add('coffee_weight_grams');
+                      newSet.add('coffee_weight_grams');
                     }
+                    experimentalFields = newSet;
                   }}
                   class="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
                 />
@@ -318,11 +322,13 @@
                   value="water_weight_grams"
                   checked={experimentalFields.has('water_weight_grams')}
                   onchange={() => {
-                    if (experimentalFields.has('water_weight_grams')) {
-                      experimentalFields.delete('water_weight_grams');
+                    const newSet = new Set(experimentalFields);
+                    if (newSet.has('water_weight_grams')) {
+                      newSet.delete('water_weight_grams');
                     } else {
-                      experimentalFields.add('water_weight_grams');
+                      newSet.add('water_weight_grams');
                     }
+                    experimentalFields = newSet;
                   }}
                   class="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
                 />
@@ -335,11 +341,13 @@
                   value="water_temp_fahrenheit"
                   checked={experimentalFields.has('water_temp_fahrenheit')}
                   onchange={() => {
-                    if (experimentalFields.has('water_temp_fahrenheit')) {
-                      experimentalFields.delete('water_temp_fahrenheit');
+                    const newSet = new Set(experimentalFields);
+                    if (newSet.has('water_temp_fahrenheit')) {
+                      newSet.delete('water_temp_fahrenheit');
                     } else {
-                      experimentalFields.add('water_temp_fahrenheit');
+                      newSet.add('water_temp_fahrenheit');
                     }
+                    experimentalFields = newSet;
                   }}
                   class="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
                 />
@@ -352,11 +360,13 @@
                   value="bloom_time_seconds"
                   checked={experimentalFields.has('bloom_time_seconds')}
                   onchange={() => {
-                    if (experimentalFields.has('bloom_time_seconds')) {
-                      experimentalFields.delete('bloom_time_seconds');
+                    const newSet = new Set(experimentalFields);
+                    if (newSet.has('bloom_time_seconds')) {
+                      newSet.delete('bloom_time_seconds');
                     } else {
-                      experimentalFields.add('bloom_time_seconds');
+                      newSet.add('bloom_time_seconds');
                     }
+                    experimentalFields = newSet;
                   }}
                   class="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
                 />
@@ -369,11 +379,13 @@
                   value="total_brew_time_seconds"
                   checked={experimentalFields.has('total_brew_time_seconds')}
                   onchange={() => {
-                    if (experimentalFields.has('total_brew_time_seconds')) {
-                      experimentalFields.delete('total_brew_time_seconds');
+                    const newSet = new Set(experimentalFields);
+                    if (newSet.has('total_brew_time_seconds')) {
+                      newSet.delete('total_brew_time_seconds');
                     } else {
-                      experimentalFields.add('total_brew_time_seconds');
+                      newSet.add('total_brew_time_seconds');
                     }
+                    experimentalFields = newSet;
                   }}
                   class="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
                 />
