@@ -10,6 +10,7 @@
   let grindSetting = $state(form?.grind_setting || '');
   let coffeeWeight = $state(form?.coffee_weight_grams || '');
   let waterWeight = $state(form?.water_weight_grams || '');
+  let waterTemp = $state(form?.water_temp_fahrenheit || '');
   let totalTime = $state(form?.total_brew_time_seconds || '');
   let bloomTime = $state(form?.bloom_time_seconds || '');
   let isExperiment = $state(false);
@@ -29,6 +30,7 @@
         if (template.grind_setting) grindSetting = template.grind_setting;
         if (template.coffee_weight_grams) coffeeWeight = template.coffee_weight_grams.toString();
         if (template.water_weight_grams) waterWeight = template.water_weight_grams.toString();
+        if (template.water_temp_fahrenheit) waterTemp = template.water_temp_fahrenheit.toString();
         if (template.bloom_time_seconds) bloomTime = template.bloom_time_seconds.toString();
       }
     }
@@ -149,6 +151,27 @@
           placeholder="320.0"
         />
       </div>
+    </div>
+
+    <!-- Water Temperature (Optional) -->
+    <div>
+      <label for="water_temp_fahrenheit" class="block text-sm font-medium text-gray-700 mb-1">
+        Water Temperature (°F)
+      </label>
+      <input
+        type="number"
+        id="water_temp_fahrenheit"
+        name="water_temp_fahrenheit"
+        step="0.1"
+        min="140"
+        max="212"
+        bind:value={waterTemp}
+        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+        placeholder="200.0"
+      />
+      <p class="mt-1 text-xs text-gray-500">
+        Typical range: 185-205°F for pourover
+      </p>
     </div>
 
     <!-- Blend Details (Optional - for experimental blends) -->

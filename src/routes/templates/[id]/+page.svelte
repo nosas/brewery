@@ -17,6 +17,7 @@
   let grindSetting = $state(template.grind_setting || '');
   let coffeeWeight = $state(template.coffee_weight_grams?.toString() || '');
   let waterWeight = $state(template.water_weight_grams?.toString() || '');
+  let waterTemp = $state(template.water_temp_fahrenheit?.toString() || '');
   let bloomTime = $state(template.bloom_time_seconds?.toString() || '');
   let notes = $state(template.notes || '');
 
@@ -93,6 +94,15 @@
                 <dt class="text-sm font-medium text-gray-500">Water Weight</dt>
                 <dd class="mt-1 text-sm text-gray-900 font-medium">
                   {template.water_weight_grams}g
+                </dd>
+              </div>
+            {/if}
+
+            {#if template.water_temp_fahrenheit}
+              <div>
+                <dt class="text-sm font-medium text-gray-500">Water Temperature</dt>
+                <dd class="mt-1 text-sm text-gray-900 font-medium">
+                  {template.water_temp_fahrenheit}°F
                 </dd>
               </div>
             {/if}
@@ -229,6 +239,26 @@
               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             />
           </div>
+        </div>
+
+        <div>
+          <label for="water_temp_fahrenheit" class="block text-sm font-medium text-gray-700 mb-1">
+            Water Temperature (°F)
+          </label>
+          <input
+            type="number"
+            id="water_temp_fahrenheit"
+            name="water_temp_fahrenheit"
+            step="0.1"
+            min="140"
+            max="212"
+            bind:value={waterTemp}
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            placeholder="e.g., 200.0"
+          />
+          <p class="mt-1 text-sm text-gray-500">
+            Typical range: 185-205°F for pourover
+          </p>
         </div>
 
         <div>

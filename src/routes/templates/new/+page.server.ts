@@ -53,6 +53,7 @@ export const actions: Actions = {
     const grind_setting = formData.get('grind_setting')?.toString().trim() || null;
     const coffee_weight_grams = formData.get('coffee_weight_grams')?.toString();
     const water_weight_grams = formData.get('water_weight_grams')?.toString();
+    const water_temp_fahrenheit = formData.get('water_temp_fahrenheit')?.toString();
     const bloom_time_seconds = formData.get('bloom_time_seconds')?.toString();
     const notes = formData.get('notes')?.toString().trim() || null;
 
@@ -73,6 +74,7 @@ export const actions: Actions = {
     // Parse numeric values
     const coffeeWeight = coffee_weight_grams ? parseFloat(coffee_weight_grams) : null;
     const waterWeight = water_weight_grams ? parseFloat(water_weight_grams) : null;
+    const waterTemp = water_temp_fahrenheit ? parseFloat(water_temp_fahrenheit) : null;
     const bloomTime = bloom_time_seconds ? parseInt(bloom_time_seconds) : null;
 
     // Insert template to database
@@ -82,6 +84,7 @@ export const actions: Actions = {
       grind_setting,
       coffee_weight_grams: coffeeWeight,
       water_weight_grams: waterWeight,
+      water_temp_fahrenheit: waterTemp,
       bloom_time_seconds: bloomTime,
       notes,
       user_id: userId

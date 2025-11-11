@@ -56,6 +56,7 @@ export interface Database {
           grind_setting: string | null;
           coffee_weight_grams: number | null;
           water_weight_grams: number | null;
+          water_temp_fahrenheit: number | null;
           bloom_time_seconds: number | null;
           notes: string | null;
           created_at: string;
@@ -68,6 +69,7 @@ export interface Database {
           grind_setting?: string | null;
           coffee_weight_grams?: number | null;
           water_weight_grams?: number | null;
+          water_temp_fahrenheit?: number | null;
           bloom_time_seconds?: number | null;
           notes?: string | null;
           created_at?: string;
@@ -80,6 +82,7 @@ export interface Database {
           grind_setting?: string | null;
           coffee_weight_grams?: number | null;
           water_weight_grams?: number | null;
+          water_temp_fahrenheit?: number | null;
           bloom_time_seconds?: number | null;
           notes?: string | null;
           created_at?: string;
@@ -96,6 +99,7 @@ export interface Database {
           grind_setting: string;
           coffee_weight_grams: number;
           water_weight_grams: number;
+          water_temp_fahrenheit: number | null;
           total_brew_time_seconds: number | null;
           bloom_time_seconds: number | null;
           rating_sweetness: number | null;
@@ -119,6 +123,7 @@ export interface Database {
           grind_setting: string;
           coffee_weight_grams: number;
           water_weight_grams: number;
+          water_temp_fahrenheit?: number | null;
           total_brew_time_seconds?: number | null;
           bloom_time_seconds?: number | null;
           rating_sweetness?: number | null;
@@ -142,6 +147,7 @@ export interface Database {
           grind_setting?: string;
           coffee_weight_grams?: number;
           water_weight_grams?: number;
+          water_temp_fahrenheit?: number | null;
           total_brew_time_seconds?: number | null;
           bloom_time_seconds?: number | null;
           rating_sweetness?: number | null;

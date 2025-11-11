@@ -25,6 +25,7 @@
   let grindSetting = $state(brew.grind_setting);
   let coffeeWeight = $state(brew.coffee_weight_grams.toString());
   let waterWeight = $state(brew.water_weight_grams.toString());
+  let waterTemp = $state(brew.water_temp_fahrenheit?.toString() || "");
   let blendDetails = $state(brew.blend_details || "");
   let totalTime = $state(brew.total_brew_time_seconds?.toString() || "");
   let bloomTime = $state(brew.bloom_time_seconds?.toString() || "");
@@ -206,6 +207,27 @@
             >
           </p>
         {/if}
+
+        <!-- Water Temperature -->
+        <div>
+          <label for="water_temp_fahrenheit" class="block text-sm font-medium text-gray-700 mb-1">
+            Water Temperature (°F)
+          </label>
+          <input
+            type="number"
+            id="water_temp_fahrenheit"
+            name="water_temp_fahrenheit"
+            step="0.1"
+            min="140"
+            max="212"
+            bind:value={waterTemp}
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            placeholder="200.0"
+          />
+          <p class="mt-1 text-xs text-gray-500">
+            Typical range: 185-205°F for pourover
+          </p>
+        </div>
 
         <!-- Blend Details (for experimental blends) -->
         <div class="bg-amber-50 border border-amber-200 rounded-lg p-3">
