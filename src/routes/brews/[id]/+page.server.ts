@@ -8,7 +8,7 @@ export const load: PageServerLoad = async (event) => {
 
   const { data: brew, error: fetchError } = await supabase
     .from('brews')
-    .select('*, beans(id, name, origin, roast_level), templates(id, name)')
+    .select('*, beans(id, name, origin, roast_level), templates(id, name), experimental_fields(field_name)')
     .eq('id', event.params.id)
     .single();
 
@@ -45,6 +45,7 @@ export const actions: Actions = {
     const grind_setting = formData.get('grind_setting')?.toString().trim();
     const coffee_weight_grams = formData.get('coffee_weight_grams')?.toString();
     const water_weight_grams = formData.get('water_weight_grams')?.toString();
+    const water_temp_fahrenheit = formData.get('water_temp_fahrenheit')?.toString();
     const blend_details = formData.get('blend_details')?.toString().trim() || null;
     const total_brew_time_seconds = formData.get('total_brew_time_seconds')?.toString();
     const bloom_time_seconds = formData.get('bloom_time_seconds')?.toString();
@@ -69,6 +70,7 @@ export const actions: Actions = {
       grind_setting,
       coffee_weight_grams: parseFloat(coffee_weight_grams),
       water_weight_grams: parseFloat(water_weight_grams),
+      water_temp_fahrenheit: water_temp_fahrenheit ? parseFloat(water_temp_fahrenheit) : null,
       blend_details,
       total_brew_time_seconds: total_brew_time_seconds ? parseInt(total_brew_time_seconds) : null,
       bloom_time_seconds: bloom_time_seconds ? parseInt(bloom_time_seconds) : null,
@@ -94,6 +96,39 @@ export const actions: Actions = {
       });
     }
 
+    // Update experimental fields
+    if (is_experiment) {
+      const experimental_fields = formData.getAll('experimental_fields');
+
+      // Delete existing experimental fields
+      await supabase
+        .from('experimental_fields')
+        .delete()
+        .eq('brew_id', event.params.id);
+
+      // Insert new experimental fields
+      if (experimental_fields.length > 0) {
+        const experimentalFieldsData = experimental_fields.map(field => ({
+          brew_id: event.params.id,
+          field_name: field.toString()
+        }));
+
+        const { error: fieldsError } = await supabase
+          .from('experimental_fields')
+          .insert(experimentalFieldsData);
+
+        if (fieldsError) {
+          console.error('Error saving experimental fields:', fieldsError);
+        }
+      }
+    } else {
+      // If not an experiment anymore, delete all experimental fields
+      await supabase
+        .from('experimental_fields')
+        .delete()
+        .eq('brew_id', event.params.id);
+    }
+
     throw redirect(303, `/brews/${event.params.id}`);
   },
 
@@ -112,6 +147,7 @@ export const actions: Actions = {
     const grind_setting = formData.get('grind_setting')?.toString().trim();
     const coffee_weight_grams = formData.get('coffee_weight_grams')?.toString();
     const water_weight_grams = formData.get('water_weight_grams')?.toString();
+    const water_temp_fahrenheit = formData.get('water_temp_fahrenheit')?.toString();
     const blend_details = formData.get('blend_details')?.toString().trim() || null;
     const total_brew_time_seconds = formData.get('total_brew_time_seconds')?.toString();
     const bloom_time_seconds = formData.get('bloom_time_seconds')?.toString();
@@ -136,6 +172,7 @@ export const actions: Actions = {
       grind_setting,
       coffee_weight_grams: parseFloat(coffee_weight_grams),
       water_weight_grams: parseFloat(water_weight_grams),
+      water_temp_fahrenheit: water_temp_fahrenheit ? parseFloat(water_temp_fahrenheit) : null,
       blend_details,
       total_brew_time_seconds: total_brew_time_seconds ? parseInt(total_brew_time_seconds) : null,
       bloom_time_seconds: bloom_time_seconds ? parseInt(bloom_time_seconds) : null,
@@ -162,6 +199,39 @@ export const actions: Actions = {
       });
     }
 
+    // Update experimental fields
+    if (is_experiment) {
+      const experimental_fields = formData.getAll('experimental_fields');
+
+      // Delete existing experimental fields
+      await supabase
+        .from('experimental_fields')
+        .delete()
+        .eq('brew_id', event.params.id);
+
+      // Insert new experimental fields
+      if (experimental_fields.length > 0) {
+        const experimentalFieldsData = experimental_fields.map(field => ({
+          brew_id: event.params.id,
+          field_name: field.toString()
+        }));
+
+        const { error: fieldsError } = await supabase
+          .from('experimental_fields')
+          .insert(experimentalFieldsData);
+
+        if (fieldsError) {
+          console.error('Error saving experimental fields:', fieldsError);
+        }
+      }
+    } else {
+      // If not an experiment anymore, delete all experimental fields
+      await supabase
+        .from('experimental_fields')
+        .delete()
+        .eq('brew_id', event.params.id);
+    }
+
     // Redirect to home
     throw redirect(303, '/');
   },
@@ -181,6 +251,7 @@ export const actions: Actions = {
     const grind_setting = formData.get('grind_setting')?.toString().trim();
     const coffee_weight_grams = formData.get('coffee_weight_grams')?.toString();
     const water_weight_grams = formData.get('water_weight_grams')?.toString();
+    const water_temp_fahrenheit = formData.get('water_temp_fahrenheit')?.toString();
     const blend_details = formData.get('blend_details')?.toString().trim() || null;
     const total_brew_time_seconds = formData.get('total_brew_time_seconds')?.toString();
     const bloom_time_seconds = formData.get('bloom_time_seconds')?.toString();
@@ -205,6 +276,7 @@ export const actions: Actions = {
       grind_setting,
       coffee_weight_grams: parseFloat(coffee_weight_grams),
       water_weight_grams: parseFloat(water_weight_grams),
+      water_temp_fahrenheit: water_temp_fahrenheit ? parseFloat(water_temp_fahrenheit) : null,
       blend_details,
       total_brew_time_seconds: total_brew_time_seconds ? parseInt(total_brew_time_seconds) : null,
       bloom_time_seconds: bloom_time_seconds ? parseInt(bloom_time_seconds) : null,
@@ -229,6 +301,39 @@ export const actions: Actions = {
       return fail(500, {
         error: 'Failed to mark as draft. Please try again.'
       });
+    }
+
+    // Update experimental fields
+    if (is_experiment) {
+      const experimental_fields = formData.getAll('experimental_fields');
+
+      // Delete existing experimental fields
+      await supabase
+        .from('experimental_fields')
+        .delete()
+        .eq('brew_id', event.params.id);
+
+      // Insert new experimental fields
+      if (experimental_fields.length > 0) {
+        const experimentalFieldsData = experimental_fields.map(field => ({
+          brew_id: event.params.id,
+          field_name: field.toString()
+        }));
+
+        const { error: fieldsError } = await supabase
+          .from('experimental_fields')
+          .insert(experimentalFieldsData);
+
+        if (fieldsError) {
+          console.error('Error saving experimental fields:', fieldsError);
+        }
+      }
+    } else {
+      // If not an experiment anymore, delete all experimental fields
+      await supabase
+        .from('experimental_fields')
+        .delete()
+        .eq('brew_id', event.params.id);
     }
 
     throw redirect(303, `/brews/${event.params.id}`);
@@ -271,6 +376,7 @@ export const actions: Actions = {
         grind_setting: brew.grind_setting,
         coffee_weight_grams: brew.coffee_weight_grams,
         water_weight_grams: brew.water_weight_grams,
+        water_temp_fahrenheit: brew.water_temp_fahrenheit,
         bloom_time_seconds: brew.bloom_time_seconds,
         notes: brew.notes,
         user_id: userId

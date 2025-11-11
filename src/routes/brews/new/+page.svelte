@@ -1,20 +1,25 @@
 <script lang="ts">
-  import { enhance } from '$app/forms';
-  import type { ActionData, PageData } from './$types';
+  import { enhance } from "$app/forms";
+  import ExperimentalFieldsSelector from "$lib/components/ExperimentalFieldsSelector.svelte";
+  import type { ActionData, PageData } from "./$types";
 
   let { data, form }: { data: PageData; form: ActionData } = $props();
 
   // Form state
-  let selectedTemplateId = $state('');
-  let beanId = $state(form?.bean_id || '');
-  let grindSetting = $state(form?.grind_setting || '');
-  let coffeeWeight = $state(form?.coffee_weight_grams || '');
-  let waterWeight = $state(form?.water_weight_grams || '');
-  let totalTime = $state(form?.total_brew_time_seconds || '');
-  let bloomTime = $state(form?.bloom_time_seconds || '');
+  let selectedTemplateId = $state("");
+  let beanId = $state(form?.bean_id || "");
+  let grindSetting = $state(form?.grind_setting || "");
+  let coffeeWeight = $state(form?.coffee_weight_grams || "");
+  let waterWeight = $state(form?.water_weight_grams || "");
+  let waterTemp = $state(form?.water_temp_fahrenheit || "");
+  let totalTime = $state(form?.total_brew_time_seconds || "");
+  let bloomTime = $state(form?.bloom_time_seconds || "");
   let isExperiment = $state(false);
-  let experimentName = $state('');
-  let experimentVariables = $state('');
+  let experimentName = $state("");
+  let experimentVariables = $state("");
+
+  // Track which fields are experimental
+  let experimentalFields = $state<Set<string>>(new Set());
 
   // Handle template selection - pre-fill form fields
   function handleTemplateChange(event: Event) {
@@ -29,6 +34,7 @@
         if (template.grind_setting) grindSetting = template.grind_setting;
         if (template.coffee_weight_grams) coffeeWeight = template.coffee_weight_grams.toString();
         if (template.water_weight_grams) waterWeight = template.water_weight_grams.toString();
+        if (template.water_temp_fahrenheit) waterTemp = template.water_temp_fahrenheit.toString();
         if (template.bloom_time_seconds) bloomTime = template.bloom_time_seconds.toString();
       }
     }
@@ -71,9 +77,7 @@
           <option value={template.id}>{template.name}</option>
         {/each}
       </select>
-      <p class="mt-2 text-xs text-blue-700">
-        Select a template to pre-fill brew parameters
-      </p>
+      <p class="mt-2 text-xs text-blue-700">Select a template to pre-fill brew parameters</p>
     </div>
 
     <!-- Hidden field to save template association -->
@@ -151,6 +155,25 @@
       </div>
     </div>
 
+    <!-- Water Temperature (Optional) -->
+    <div>
+      <label for="water_temp_fahrenheit" class="block text-sm font-medium text-gray-700 mb-1">
+        Water Temperature (°F)
+      </label>
+      <input
+        type="number"
+        id="water_temp_fahrenheit"
+        name="water_temp_fahrenheit"
+        step="0.1"
+        min="140"
+        max="212"
+        bind:value={waterTemp}
+        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+        placeholder="200.0"
+      />
+      <p class="mt-1 text-xs text-gray-500">Typical range: 185-205°F for pourover</p>
+    </div>
+
     <!-- Blend Details (Optional - for experimental blends) -->
     <div class="bg-amber-50 border border-amber-200 rounded-lg p-4">
       <label for="blend_details" class="block text-sm font-medium text-amber-900 mb-1">
@@ -164,7 +187,8 @@
         placeholder="e.g., 10g Ethiopia Yirgacheffe + 8g Colombia Supremo"
       />
       <p class="mt-1 text-xs text-amber-700">
-        For experimental blends, specify the exact beans and weights. For regular blends, create a bean with blend composition instead.
+        For experimental blends, specify the exact beans and weights. For regular blends, create a
+        bean with blend composition instead.
       </p>
     </div>
 
@@ -209,9 +233,7 @@
           bind:checked={isExperiment}
           class="w-5 h-5 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
         />
-        <span class="text-sm font-medium text-purple-900">
-          Mark as Experiment
-        </span>
+        <span class="text-sm font-medium text-purple-900"> Mark as Experiment </span>
       </label>
 
       {#if isExperiment}
@@ -230,7 +252,10 @@
             />
           </div>
           <div>
-            <label for="experiment_variables" class="block text-sm font-medium text-purple-900 mb-1">
+            <label
+              for="experiment_variables"
+              class="block text-sm font-medium text-purple-900 mb-1"
+            >
               Variables Being Tested
             </label>
             <input
@@ -242,6 +267,8 @@
               placeholder="e.g., Testing grind settings 13, 15, 17"
             />
           </div>
+
+          <ExperimentalFieldsSelector bind:experimentalFields />
         </div>
       {:else}
         <p class="text-xs text-purple-700">
@@ -250,7 +277,7 @@
       {/if}
 
       <!-- Hidden fields when not experiment -->
-      <input type="hidden" name="is_experiment" value={isExperiment ? 'true' : 'false'} />
+      <input type="hidden" name="is_experiment" value={isExperiment ? "true" : "false"} />
     </div>
 
     <!-- Submit Button -->

@@ -56,6 +56,7 @@ export interface Database {
           grind_setting: string | null;
           coffee_weight_grams: number | null;
           water_weight_grams: number | null;
+          water_temp_fahrenheit: number | null;
           bloom_time_seconds: number | null;
           notes: string | null;
           created_at: string;
@@ -68,6 +69,7 @@ export interface Database {
           grind_setting?: string | null;
           coffee_weight_grams?: number | null;
           water_weight_grams?: number | null;
+          water_temp_fahrenheit?: number | null;
           bloom_time_seconds?: number | null;
           notes?: string | null;
           created_at?: string;
@@ -80,6 +82,7 @@ export interface Database {
           grind_setting?: string | null;
           coffee_weight_grams?: number | null;
           water_weight_grams?: number | null;
+          water_temp_fahrenheit?: number | null;
           bloom_time_seconds?: number | null;
           notes?: string | null;
           created_at?: string;
@@ -96,6 +99,7 @@ export interface Database {
           grind_setting: string;
           coffee_weight_grams: number;
           water_weight_grams: number;
+          water_temp_fahrenheit: number | null;
           total_brew_time_seconds: number | null;
           bloom_time_seconds: number | null;
           rating_sweetness: number | null;
@@ -119,6 +123,7 @@ export interface Database {
           grind_setting: string;
           coffee_weight_grams: number;
           water_weight_grams: number;
+          water_temp_fahrenheit?: number | null;
           total_brew_time_seconds?: number | null;
           bloom_time_seconds?: number | null;
           rating_sweetness?: number | null;
@@ -142,6 +147,7 @@ export interface Database {
           grind_setting?: string;
           coffee_weight_grams?: number;
           water_weight_grams?: number;
+          water_temp_fahrenheit?: number | null;
           total_brew_time_seconds?: number | null;
           bloom_time_seconds?: number | null;
           rating_sweetness?: number | null;
@@ -180,6 +186,26 @@ export interface Database {
           created_at?: string;
         };
       };
+      experimental_fields: {
+        Row: {
+          id: string;
+          brew_id: string;
+          field_name: 'grind_setting' | 'coffee_weight_grams' | 'water_weight_grams' | 'water_temp_fahrenheit' | 'bloom_time_seconds' | 'total_brew_time_seconds';
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          brew_id: string;
+          field_name: 'grind_setting' | 'coffee_weight_grams' | 'water_weight_grams' | 'water_temp_fahrenheit' | 'bloom_time_seconds' | 'total_brew_time_seconds';
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          brew_id?: string;
+          field_name?: 'grind_setting' | 'coffee_weight_grams' | 'water_weight_grams' | 'water_temp_fahrenheit' | 'bloom_time_seconds' | 'total_brew_time_seconds';
+          created_at?: string;
+        };
+      };
     };
   };
 }
@@ -201,11 +227,16 @@ export type BrewImage = Database['public']['Tables']['brew_images']['Row'];
 export type BrewImageInsert = Database['public']['Tables']['brew_images']['Insert'];
 export type BrewImageUpdate = Database['public']['Tables']['brew_images']['Update'];
 
+export type ExperimentalField = Database['public']['Tables']['experimental_fields']['Row'];
+export type ExperimentalFieldInsert = Database['public']['Tables']['experimental_fields']['Insert'];
+export type ExperimentalFieldUpdate = Database['public']['Tables']['experimental_fields']['Update'];
+
 // Extended types for queries with joins
 export type BrewWithRelations = Brew & {
   beans: Bean;
   templates: Template | null;
   brew_images: BrewImage[];
+  experimental_fields?: ExperimentalField[];
 };
 
 export type TemplateWithBean = Template & {
