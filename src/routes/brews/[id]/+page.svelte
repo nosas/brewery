@@ -2,6 +2,7 @@
   import { enhance } from "$app/forms";
   import RatingSlider from "$lib/components/RatingSlider.svelte";
   import ImageUpload from "$lib/components/ImageUpload.svelte";
+  import ExperimentalFieldsSelector from "$lib/components/ExperimentalFieldsSelector.svelte";
   import {
     formatDateTime,
     formatTime,
@@ -334,130 +335,7 @@
                 />
               </div>
 
-              <div>
-                <label class="block text-sm font-medium text-purple-900 mb-2">
-                  Select Experimental Fields
-                </label>
-                <p class="text-xs text-purple-700 mb-2">
-                  Check which parameters you're experimenting with. This helps group and compare related brews.
-                </p>
-                <div class="space-y-2">
-                  <label class="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      name="experimental_fields"
-                      value="grind_setting"
-                      checked={experimentalFields.has('grind_setting')}
-                      onchange={() => {
-                        const newSet = new Set(experimentalFields);
-                        if (newSet.has('grind_setting')) {
-                          newSet.delete('grind_setting');
-                        } else {
-                          newSet.add('grind_setting');
-                        }
-                        experimentalFields = newSet;
-                      }}
-                      class="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
-                    />
-                    <span class="text-sm text-purple-900">Grind Setting</span>
-                  </label>
-                  <label class="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      name="experimental_fields"
-                      value="coffee_weight_grams"
-                      checked={experimentalFields.has('coffee_weight_grams')}
-                      onchange={() => {
-                        const newSet = new Set(experimentalFields);
-                        if (newSet.has('coffee_weight_grams')) {
-                          newSet.delete('coffee_weight_grams');
-                        } else {
-                          newSet.add('coffee_weight_grams');
-                        }
-                        experimentalFields = newSet;
-                      }}
-                      class="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
-                    />
-                    <span class="text-sm text-purple-900">Coffee Weight</span>
-                  </label>
-                  <label class="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      name="experimental_fields"
-                      value="water_weight_grams"
-                      checked={experimentalFields.has('water_weight_grams')}
-                      onchange={() => {
-                        const newSet = new Set(experimentalFields);
-                        if (newSet.has('water_weight_grams')) {
-                          newSet.delete('water_weight_grams');
-                        } else {
-                          newSet.add('water_weight_grams');
-                        }
-                        experimentalFields = newSet;
-                      }}
-                      class="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
-                    />
-                    <span class="text-sm text-purple-900">Water Weight</span>
-                  </label>
-                  <label class="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      name="experimental_fields"
-                      value="water_temp_fahrenheit"
-                      checked={experimentalFields.has('water_temp_fahrenheit')}
-                      onchange={() => {
-                        const newSet = new Set(experimentalFields);
-                        if (newSet.has('water_temp_fahrenheit')) {
-                          newSet.delete('water_temp_fahrenheit');
-                        } else {
-                          newSet.add('water_temp_fahrenheit');
-                        }
-                        experimentalFields = newSet;
-                      }}
-                      class="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
-                    />
-                    <span class="text-sm text-purple-900">Water Temperature</span>
-                  </label>
-                  <label class="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      name="experimental_fields"
-                      value="bloom_time_seconds"
-                      checked={experimentalFields.has('bloom_time_seconds')}
-                      onchange={() => {
-                        const newSet = new Set(experimentalFields);
-                        if (newSet.has('bloom_time_seconds')) {
-                          newSet.delete('bloom_time_seconds');
-                        } else {
-                          newSet.add('bloom_time_seconds');
-                        }
-                        experimentalFields = newSet;
-                      }}
-                      class="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
-                    />
-                    <span class="text-sm text-purple-900">Bloom Time</span>
-                  </label>
-                  <label class="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      name="experimental_fields"
-                      value="total_brew_time_seconds"
-                      checked={experimentalFields.has('total_brew_time_seconds')}
-                      onchange={() => {
-                        const newSet = new Set(experimentalFields);
-                        if (newSet.has('total_brew_time_seconds')) {
-                          newSet.delete('total_brew_time_seconds');
-                        } else {
-                          newSet.add('total_brew_time_seconds');
-                        }
-                        experimentalFields = newSet;
-                      }}
-                      class="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
-                    />
-                    <span class="text-sm text-purple-900">Total Brew Time</span>
-                  </label>
-                </div>
-              </div>
+              <ExperimentalFieldsSelector bind:experimentalFields />
             </div>
           {/if}
         </div>
