@@ -147,6 +147,27 @@ export const actions: Actions = {
       });
     }
 
+    // Save experimental fields if this is an experiment
+    if (is_experiment) {
+      const experimental_fields = formData.getAll('experimental_fields');
+
+      if (experimental_fields.length > 0) {
+        const experimentalFieldsData = experimental_fields.map(field => ({
+          brew_id: brew.id,
+          field_name: field.toString()
+        }));
+
+        const { error: fieldsError } = await supabase
+          .from('experimental_fields')
+          .insert(experimentalFieldsData);
+
+        if (fieldsError) {
+          console.error('Error saving experimental fields:', fieldsError);
+          // Don't fail the entire operation, just log the error
+        }
+      }
+    }
+
     // Redirect to home page on success
     throw redirect(303, '/');
   }

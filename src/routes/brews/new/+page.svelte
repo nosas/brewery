@@ -17,6 +17,9 @@
   let experimentName = $state('');
   let experimentVariables = $state('');
 
+  // Track which fields are experimental
+  let experimentalFields = $state<Set<string>>(new Set());
+
   // Handle template selection - pre-fill form fields
   function handleTemplateChange(event: Event) {
     const templateId = (event.target as HTMLSelectElement).value;
@@ -264,6 +267,119 @@
               class="w-full px-3 py-2 border border-purple-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-white"
               placeholder="e.g., Testing grind settings 13, 15, 17"
             />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-purple-900 mb-2">
+              Select Experimental Fields
+            </label>
+            <p class="text-xs text-purple-700 mb-2">
+              Check which parameters you're experimenting with. This helps group and compare related brews.
+            </p>
+            <div class="space-y-2">
+              <label class="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  name="experimental_fields"
+                  value="grind_setting"
+                  checked={experimentalFields.has('grind_setting')}
+                  onchange={() => {
+                    if (experimentalFields.has('grind_setting')) {
+                      experimentalFields.delete('grind_setting');
+                    } else {
+                      experimentalFields.add('grind_setting');
+                    }
+                  }}
+                  class="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                />
+                <span class="text-sm text-purple-900">Grind Setting</span>
+              </label>
+              <label class="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  name="experimental_fields"
+                  value="coffee_weight_grams"
+                  checked={experimentalFields.has('coffee_weight_grams')}
+                  onchange={() => {
+                    if (experimentalFields.has('coffee_weight_grams')) {
+                      experimentalFields.delete('coffee_weight_grams');
+                    } else {
+                      experimentalFields.add('coffee_weight_grams');
+                    }
+                  }}
+                  class="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                />
+                <span class="text-sm text-purple-900">Coffee Weight</span>
+              </label>
+              <label class="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  name="experimental_fields"
+                  value="water_weight_grams"
+                  checked={experimentalFields.has('water_weight_grams')}
+                  onchange={() => {
+                    if (experimentalFields.has('water_weight_grams')) {
+                      experimentalFields.delete('water_weight_grams');
+                    } else {
+                      experimentalFields.add('water_weight_grams');
+                    }
+                  }}
+                  class="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                />
+                <span class="text-sm text-purple-900">Water Weight</span>
+              </label>
+              <label class="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  name="experimental_fields"
+                  value="water_temp_fahrenheit"
+                  checked={experimentalFields.has('water_temp_fahrenheit')}
+                  onchange={() => {
+                    if (experimentalFields.has('water_temp_fahrenheit')) {
+                      experimentalFields.delete('water_temp_fahrenheit');
+                    } else {
+                      experimentalFields.add('water_temp_fahrenheit');
+                    }
+                  }}
+                  class="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                />
+                <span class="text-sm text-purple-900">Water Temperature</span>
+              </label>
+              <label class="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  name="experimental_fields"
+                  value="bloom_time_seconds"
+                  checked={experimentalFields.has('bloom_time_seconds')}
+                  onchange={() => {
+                    if (experimentalFields.has('bloom_time_seconds')) {
+                      experimentalFields.delete('bloom_time_seconds');
+                    } else {
+                      experimentalFields.add('bloom_time_seconds');
+                    }
+                  }}
+                  class="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                />
+                <span class="text-sm text-purple-900">Bloom Time</span>
+              </label>
+              <label class="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  name="experimental_fields"
+                  value="total_brew_time_seconds"
+                  checked={experimentalFields.has('total_brew_time_seconds')}
+                  onchange={() => {
+                    if (experimentalFields.has('total_brew_time_seconds')) {
+                      experimentalFields.delete('total_brew_time_seconds');
+                    } else {
+                      experimentalFields.add('total_brew_time_seconds');
+                    }
+                  }}
+                  class="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                />
+                <span class="text-sm text-purple-900">Total Brew Time</span>
+              </label>
+            </div>
           </div>
         </div>
       {:else}
