@@ -13,6 +13,7 @@
   let coffeeWeight = $state(form?.coffee_weight_grams || "");
   let waterWeight = $state(form?.water_weight_grams || "");
   let waterTemp = $state(form?.water_temp_fahrenheit || "");
+  let blendDetails = $state("");
   let totalTime = $state(form?.total_brew_time_seconds || "");
   let bloomTime = $state(form?.bloom_time_seconds || "");
   let isExperiment = $state(false);
